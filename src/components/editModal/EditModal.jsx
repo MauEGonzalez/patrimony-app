@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { updateDoc, doc } from 'firebase/firestore';
-import { db } from '../../firebaseConfig.js';
+import { updateItem } from '../../services/firestoreService.js';
 import { showSuccessAlert, showErrorAlert, showOperationError } from '../../utils/alerts.js';
 import { parseAmount } from '../../utils/helpers.js';
 import AddTransactionForm from '../addTransactionForm/AddTransactionForm.jsx';
@@ -36,7 +35,6 @@ export default function EditModal({ isOpen, onClose, item, type, userId }) {
       return;
     }
 
-    const itemRef = doc(db, `users/${userId}/${type}`, item.id);
     const updatedData = { description: description.trim(), amount: parsedAmount };
 
     if (type === 'incomes' || type === 'expenses') updatedData.date = date;
@@ -44,7 +42,7 @@ export default function EditModal({ isOpen, onClose, item, type, userId }) {
     if (type === 'debts') updatedData.dueDate = dueDate;
 
     try {
-      await updateDoc(itemRef, updatedData);
+      await updateItem(userId, type, item.id, updatedData);
       showSuccessAlert('¡Actualizado!');
       onClose();
     } catch (error) {

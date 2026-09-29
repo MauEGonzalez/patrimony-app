@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TrashIcon, EditIcon, CheckCircleIcon } from '../icons/Icons.jsx';
 import { formatDate, formatCurrency, getToday } from '../../utils/helpers.js';
@@ -7,11 +7,12 @@ import styles from './ItemList.module.css';
 export default function ItemList({ title, items, type, onDelete, onEdit, onPay, color, isDebt = false, isAsset = false, path }) {
     // Deudas: la que vence antes primero. Activos: el de mayor valor primero.
     // Ingresos y gastos: el más reciente primero.
-    const sortedItems = [...items].sort((a, b) => {
-        if (isDebt) return new Date(a.dueDate) - new Date(b.dueDate);
+    // Las fechas son texto "YYYY-MM-DD", así que localeCompare las ordena cronológicamente.
+    const sortedItems = useMemo(() => [...items].sort((a, b) => {
+        if (isDebt) return (a.dueDate || '').localeCompare(b.dueDate || '');
         if (isAsset) return b.amount - a.amount;
-        return new Date(b.date) - new Date(a.date);
-    });
+        return (b.date || '').localeCompare(a.date || '');
+    }), [items, isDebt, isAsset]);
 
     const today = getToday();
 

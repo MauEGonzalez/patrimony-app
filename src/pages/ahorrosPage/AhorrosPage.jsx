@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { db } from '../../firebaseConfig.js';
-import { useAuth } from '../../context/AuthContext.jsx';
-import { collection, onSnapshot, addDoc, deleteDoc, doc, updateDoc, increment } from "firebase/firestore";
+import React from 'react';
+import { useAuth } from '../../hooks/useAuth.js';
+import { useFinanceData } from '../../hooks/useFinanceData.js';
+import { COLLECTIONS, addItem, deleteItem, incrementField } from '../../services/firestoreService.js';
 import { showSuccessAlert, showErrorAlert, showConfirmDialog, showOperationError } from '../../utils/alerts.js';
 import { parseAmount } from '../../utils/helpers.js';
 import styles from './AhorrosPage.module.css';
@@ -9,18 +9,9 @@ import SavingsGoalCard from '../../components/savingsGoalCard/SavingsGoalCard.js
 import AddGoalForm from '../../components/addGoalForm/AddGoalForm.jsx';
 
 export default function AhorrosPage() {
-  const [goals, setGoals] = useState([]);
   const { currentUser } = useAuth();
   const userId = currentUser?.uid;
-
-  useEffect(() => {
-    if (!userId) return;
-    const q = collection(db, `users/${userId}/savingsGoals`);
-    const unsubscribe = onSnapshot(q, (snap) => {
-      setGoals(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    });
-    return () => unsubscribe();
-  }, [userId]);
+  const { savingsGoals: goals } = useFinanceData();
 
   const handleAddGoal = async (goalName, targetAmount) => {
     const parsedTarget = parseAmount(targetAmount);
@@ -28,14 +19,13 @@ export default function AhorrosPage() {
       showErrorAlert('Faltan datos', 'Ingresá un nombre y un monto objetivo mayor a cero.');
       return;
     }
-    const newGoal = {
-      name: goalName.trim(),
-      targetAmount: parsedTarget,
-      currentAmount: 0,
-      createdAt: new Date(),
-    };
     try {
-      await addDoc(collection(db, `users/${userId}/savingsGoals`), newGoal);
+      await addItem(userId, COLLECTIONS.savingsGoals, {
+        name: goalName.trim(),
+        targetAmount: parsedTarget,
+        currentAmount: 0,
+        createdAt: new Date(),
+      });
       showSuccessAlert('¡Objetivo creado!');
     } catch (error) {
       showOperationError(error);
@@ -44,13 +34,12 @@ export default function AhorrosPage() {
 
   const handleDeleteGoal = async (goalId) => {
     const result = await showConfirmDialog('¿Eliminar objetivo?', 'Perderás todo el progreso de ahorro para esta meta.');
-    if (result.isConfirmed) {
-      try {
-        await deleteDoc(doc(db, `users/${userId}/savingsGoals`, goalId));
-        showSuccessAlert('Objetivo eliminado.');
-      } catch (error) {
-        showOperationError(error);
-      }
+    if (!result.isConfirmed) return;
+    try {
+      await deleteItem(userId, COLLECTIONS.savingsGoals, goalId);
+      showSuccessAlert('Objetivo eliminado.');
+    } catch (error) {
+      showOperationError(error);
     }
   };
 
@@ -61,37 +50,26 @@ export default function AhorrosPage() {
       return;
     }
     try {
-      const goalRef = doc(db, `users/${userId}/savingsGoals`, goalId);
-      await updateDoc(goalRef, {
-        currentAmount: increment(parsedAmount)
-      });
+      await incrementField(userId, COLLECTIONS.savingsGoals, goalId, 'currentAmount', parsedAmount);
       showSuccessAlert('¡Ahorro añadido!');
     } catch (error) {
       showOperationError(error);
     }
   };
 
-  // --- NUEVA FUNCIÓN PARA RETIRAR AHORROS ---
   const handleWithdrawContribution = async (goalId, amount) => {
     const withdrawalAmount = parseAmount(amount);
     if (!withdrawalAmount) {
       showErrorAlert('Monto inválido', 'Ingresá un monto mayor a cero para retirar.');
       return;
     }
-
     const goal = goals.find(g => g.id === goalId);
-    
-    // Verificamos que no se retire más de lo que hay
-    if (withdrawalAmount > goal.currentAmount) {
+    if (!goal || withdrawalAmount > goal.currentAmount) {
       showErrorAlert('Monto inválido', 'No puedes retirar más de lo que tienes ahorrado.');
       return;
     }
-
     try {
-      const goalRef = doc(db, `users/${userId}/savingsGoals`, goalId);
-      await updateDoc(goalRef, {
-        currentAmount: increment(-withdrawalAmount) // Usamos un número negativo para restar
-      });
+      await incrementField(userId, COLLECTIONS.savingsGoals, goalId, 'currentAmount', -withdrawalAmount);
       showSuccessAlert('¡Ahorro retirado!');
     } catch (error) {
       showOperationError(error);
@@ -107,12 +85,12 @@ export default function AhorrosPage() {
         </div>
         <div className={styles.goalsContainer}>
           {goals.map(goal => (
-            <SavingsGoalCard 
-              key={goal.id} 
-              goal={goal} 
+            <SavingsGoalCard
+              key={goal.id}
+              goal={goal}
               onDelete={handleDeleteGoal}
               onAddContribution={handleAddContribution}
-              onWithdrawContribution={handleWithdrawContribution} // --- Pasamos la nueva función ---
+              onWithdrawContribution={handleWithdrawContribution}
             />
           ))}
         </div>

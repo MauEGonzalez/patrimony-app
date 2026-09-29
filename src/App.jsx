@@ -1,42 +1,50 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import AuthProvider from './context/AuthContext'; 
+import AuthProvider from './context/AuthContext.jsx';
 import ProtectedRoute from './components/protectedRoute/ProtectedRoute.jsx';
-
 import MainLayout from './layouts/MainLayout.jsx';
-import DashboardPage from './pages/dashboardPage/DashboardPage.jsx';
-import IngresosPage from './pages/ingresosPage/IngresosPage.jsx';
-import GastosPage from './pages/gastosPage/GastosPage.jsx';
-import DeudasPage from './pages/deudasPage/DeudasPage.jsx';
-import ActivosPage from './pages/activosPage/ActivosPage.jsx';
-import AhorrosPage from './pages/ahorrosPage/AhorrosPage.jsx';
-import GastosRecurrentesPage from './pages/gastosRecurrentesPage/GastosRecurrentesPage.jsx';
-import LoginPage from './pages/loginPage/LoginPage.jsx';
-import RegisterPage from './pages/registerPage/RegisterPage.jsx';
-import ProfilePage from './pages/profilePage/ProfilePage.jsx'; // --- NUEVO ---
-import NotFoundPage from './pages/notFoundPage/NotFoundPage.jsx'; // --- NUEVO ---
+
+// Carga diferida: cada página (y librerías pesadas como Recharts) se descarga
+// recién cuando el usuario la visita, en vez de ir todo en un único bundle.
+const DashboardPage = lazy(() => import('./pages/dashboardPage/DashboardPage.jsx'));
+const IngresosPage = lazy(() => import('./pages/ingresosPage/IngresosPage.jsx'));
+const GastosPage = lazy(() => import('./pages/gastosPage/GastosPage.jsx'));
+const DeudasPage = lazy(() => import('./pages/deudasPage/DeudasPage.jsx'));
+const ActivosPage = lazy(() => import('./pages/activosPage/ActivosPage.jsx'));
+const AhorrosPage = lazy(() => import('./pages/ahorrosPage/AhorrosPage.jsx'));
+const GastosRecurrentesPage = lazy(() => import('./pages/gastosRecurrentesPage/GastosRecurrentesPage.jsx'));
+const LoginPage = lazy(() => import('./pages/loginPage/LoginPage.jsx'));
+const RegisterPage = lazy(() => import('./pages/registerPage/RegisterPage.jsx'));
+const ProfilePage = lazy(() => import('./pages/profilePage/ProfilePage.jsx'));
+const NotFoundPage = lazy(() => import('./pages/notFoundPage/NotFoundPage.jsx'));
+
+const fullScreenFallback = (
+  <div style={{ minHeight: '100vh', backgroundColor: '#111827' }} />
+);
 
 export default function App() {
   return (
     <AuthProvider>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route 
-          path="/" 
-          element={ <ProtectedRoute> <MainLayout /> </ProtectedRoute> }
-        >
-          <Route index element={<DashboardPage />} />
-          <Route path="ingresos" element={<IngresosPage />} />
-          <Route path="gastos" element={<GastosPage />} />
-          <Route path="gastos-recurrentes" element={<GastosRecurrentesPage />} />
-          <Route path="deudas" element={<DeudasPage />} />
-          <Route path="activos" element={<ActivosPage />} />
-          <Route path="ahorros" element={<AhorrosPage />} />
-          <Route path="perfil" element={<ProfilePage />} /> {/* --- NUEVO --- */}
-        </Route>
-        <Route path="*" element={<NotFoundPage />} /> {/* --- NUEVO --- */}
-      </Routes>
+      <Suspense fallback={fullScreenFallback}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/"
+            element={<ProtectedRoute><MainLayout /></ProtectedRoute>}
+          >
+            <Route index element={<DashboardPage />} />
+            <Route path="ingresos" element={<IngresosPage />} />
+            <Route path="gastos" element={<GastosPage />} />
+            <Route path="gastos-recurrentes" element={<GastosRecurrentesPage />} />
+            <Route path="deudas" element={<DeudasPage />} />
+            <Route path="activos" element={<ActivosPage />} />
+            <Route path="ahorros" element={<AhorrosPage />} />
+            <Route path="perfil" element={<ProfilePage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
     </AuthProvider>
   );
 }

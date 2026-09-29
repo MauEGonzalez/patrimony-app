@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth.js';
 import { updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
 import { auth } from '../../firebaseConfig';
 import { showSuccessAlert, showErrorAlert } from '../../utils/alerts';
@@ -8,7 +8,7 @@ import AvatarSelector from '../../components/avatarSelector/AvatarSelector';
 import styles from './ProfilePage.module.css';
 
 export default function ProfilePage() {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, loading, refreshUser } = useAuth();
   
   const [displayName, setDisplayName] = useState('');
   const [selectedAvatar, setSelectedAvatar] = useState('');
@@ -38,6 +38,8 @@ export default function ProfilePage() {
         displayName: displayName,
         photoURL: selectedAvatar,
       });
+      // Actualiza el contexto para que el Header muestre el nuevo avatar sin recargar
+      await refreshUser();
       showSuccessAlert('¡Perfil actualizado!', 'Los cambios se reflejarán en toda la app.');
     } catch (error) {
       console.error("Profile update error:", error);

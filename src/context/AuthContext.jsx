@@ -1,34 +1,36 @@
-// src/context/AuthContext.jsx (CON MEJORA OPCIONAL)
-
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../firebaseConfig';
-
-const AuthContext = createContext();
-
-export const useAuth = () => {
-  return useContext(AuthContext);
-};
+import { AuthContext } from './contexts.js';
 
 export default function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Firebase modifica el objeto User "por dentro" al llamar a updateProfile(),
+  // así que React no se entera del cambio. Este contador fuerza el re-render.
+  const [userVersion, setUserVersion] = useState(0);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, user => {
       setCurrentUser(user);
       setLoading(false);
     });
-
     return unsubscribe;
   }, []);
 
-  const value = {
-    currentUser,
-    loading,
-  };
+  /** Volver a leer los datos del usuario (nombre, avatar) tras editarlos. */
+  const refreshUser = useCallback(async () => {
+    if (!auth.currentUser) return;
+    await auth.currentUser.reload();
+    setCurrentUser(auth.currentUser);
+    setUserVersion(v => v + 1);
+  }, []);
 
-  // Si aún está cargando, mostramos un loader general.
+  const value = useMemo(
+    () => ({ currentUser, loading, refreshUser, userVersion }),
+    [currentUser, loading, refreshUser, userVersion]
+  );
+
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#111827', color: 'white' }}>
@@ -37,7 +39,6 @@ export default function AuthProvider({ children }) {
     );
   }
 
-  // Una vez que termina de cargar, renderizamos la app.
   return (
     <AuthContext.Provider value={value}>
       {children}

@@ -4,3 +4,20 @@
     color: white;
     margin-bottom: 1rem;
 }
+
+/* Una columna en celular; formulario + listado lado a lado en pantallas grandes */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+    .grid {
+        grid-template-columns: 1fr 2fr;
+    }
+}
+
+.column {
+    min-width: 0; /* evita que listas largas desborden la grilla en pantallas chicas */
+}

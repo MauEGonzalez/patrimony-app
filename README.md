@@ -1,12 +1,49 @@
-# React + Vite
+# Patrimony
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Gestor financiero personal: ingresos, gastos, gastos recurrentes, deudas, activos y objetivos de ahorro, con un dashboard que resume el mes y un plan de acción para cancelar deudas.
 
-Currently, two official plugins are available:
+🔗 https://patrimony-app.vercel.app/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Stack
 
-## Expanding the ESLint configuration
+- **React 19** + **Vite 7**
+- **React Router 7**
+- **Firebase** (Authentication + Firestore)
+- **Recharts** para los gráficos
+- **SweetAlert2** para alertas y confirmaciones
+- **CSS Modules** (cada componente en su carpeta con su `.jsx` y su `.module.css`)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Cómo correrlo
+
+```bash
+npm install
+npm run dev      # servidor de desarrollo
+npm run build    # build de producción en /dist
+npm run lint     # ESLint
+```
+
+## Estructura
+
+```
+src/
+├── components/        # Componentes reutilizables (uno por carpeta)
+├── context/           # AuthProvider y FinanceDataProvider
+├── hooks/             # useAuth, useFinanceData
+├── layouts/           # MainLayout (navbar + header + página)
+├── pages/             # Una carpeta por página/ruta
+├── services/          # Acceso a Firestore (lecturas y escrituras)
+└── utils/             # Formateo, fechas, alertas
+```
+
+### Datos
+
+Los datos de cada usuario viven en `users/{uid}/{colección}`:
+`incomes`, `expenses`, `debts`, `assets`, `savingsGoals`, `recurringExpenses`.
+
+`FinanceDataProvider` abre **una sola suscripción en tiempo real por colección** al iniciar sesión y la comparte con todas las páginas a través de `useFinanceData()`. Las escrituras pasan por `services/firestoreService.js`.
+
+Las fechas se guardan como texto `YYYY-MM-DD` en hora local (ver `getTodayISO()` en `utils/helpers.js`).
+
+## Deploy
+
+Vercel, con `vercel.json` redirigiendo todas las rutas a `index.html` (SPA).

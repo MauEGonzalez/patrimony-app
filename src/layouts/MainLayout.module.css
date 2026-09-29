@@ -35,3 +35,8 @@
     background-color: rgba(0, 0, 0, 0.5);
     z-index: 40;
 }
+.pageLoading {
+    color: #9ca3af;
+    text-align: center;
+    padding: 2rem 0;
+}
