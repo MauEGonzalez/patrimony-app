@@ -15,7 +15,10 @@ export default function AddTransactionForm({ formData, handleFormChange, handleF
     <div className={styles.card}>
       <h2 className={styles.title}>{isAssetForm ? 'Añadir Activo' : 'Añadir Movimiento'}</h2>
       <form onSubmit={handleFormSubmit} className={styles.form}>
-        {!isAssetForm && (
+        {/* El selector de tipo solo se muestra si el padre permite cambiarlo.
+            Cada página (Ingresos, Gastos, Deudas) guarda en una sola colección,
+            así que ahí no tiene sentido cambiar el tipo. */}
+        {!isAssetForm && setFormType && (
             <div>
               <label className={styles.label}>Tipo</label>
               <select value={formType} onChange={(e) => setFormType(e.target.value)} className={styles.select}>
@@ -31,7 +34,7 @@ export default function AddTransactionForm({ formData, handleFormChange, handleF
         </div>
         <div>
           <label className={styles.label}>{isAssetForm ? 'Valor Estimado' : 'Monto'}</label>
-          <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="10000" className={styles.input}/>
+          <input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="10000" className={styles.input}/>
         </div>
         
         {formType === 'expense' && (

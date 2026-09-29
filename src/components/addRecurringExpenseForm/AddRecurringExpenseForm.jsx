@@ -36,6 +36,8 @@ export default function AddRecurringExpenseForm({ onAdd }) {
           <label className={styles.label}>Monto</label>
           <input
             type="number"
+            min="0.01"
+            step="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             className={styles.input}

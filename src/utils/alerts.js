@@ -57,3 +57,13 @@ export const showConfirmDialog = (title, text) => {
     reverseButtons: true,
   });
 };
+/**
+ * Muestra un error genérico cuando falla una operación con Firestore
+ * (sin conexión, permisos, etc.) y lo deja registrado en la consola.
+ * @param {unknown} error - El error capturado.
+ * @param {string} [text] - Texto a mostrar al usuario.
+ */
+export const showOperationError = (error, text = 'No se pudo completar la operación. Revisa tu conexión e inténtalo de nuevo.') => {
+  console.error(error);
+  showErrorAlert('Algo salió mal', text);
+};

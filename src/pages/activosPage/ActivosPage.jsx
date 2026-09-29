@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { db, auth } from '../../firebaseConfig.js';
+import { db } from '../../firebaseConfig.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { collection, onSnapshot, addDoc, deleteDoc, doc, query } from "firebase/firestore";
-import { formatCurrency } from '../../utils/helpers.js';
-import { showSuccessAlert, showErrorAlert, showConfirmDialog } from '../../utils/alerts.js';
+import { formatCurrency, parseAmount } from '../../utils/helpers.js';
+import { showSuccessAlert, showErrorAlert, showConfirmDialog, showOperationError } from '../../utils/alerts.js';
 import AddTransactionForm from '../../components/addTransactionForm/AddTransactionForm.jsx';
 import ItemList from '../../components/itemList/ItemList.jsx';
 import EditModal from '../../components/editModal/EditModal.jsx';
@@ -10,8 +11,9 @@ import FilterBar from '../../components/filterBar/FilterBar.jsx';
 import styles from './ActivosPage.module.css';
 
 export default function ActivosPage() {
+  const { currentUser } = useAuth();
+  const userId = currentUser?.uid;
   const [assets, setAssets] = useState([]);
-  const [userId, setUserId] = useState(null);
   
   const [filters, setFilters] = useState({
     searchTerm: '',
@@ -25,11 +27,6 @@ export default function ActivosPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
-
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(user => { if (user) setUserId(user.uid); });
-    return () => unsubscribe();
-  }, []);
 
   useEffect(() => {
     if (!userId) return;
@@ -54,20 +51,28 @@ export default function ActivosPage() {
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (!userId) { showErrorAlert('Error', 'Refresca la página.'); return; }
-    if (!description.trim() || !amount) { showErrorAlert('Faltan datos', 'Descripción y valor son obligatorios.'); return; };
-    
-    const newAsset = { description, amount: parseFloat(amount), category };
-    await addDoc(collection(db, `users/${userId}/assets`), newAsset);
-    showSuccessAlert('¡Activo añadido!');
-    
-    setDescription(''); setAmount(''); setCategory('Vehículo');
+    const parsedAmount = parseAmount(amount);
+    if (!description.trim() || !parsedAmount) { showErrorAlert('Faltan datos', 'Ingresá una descripción y un valor mayor a cero.'); return; };
+
+    try {
+      const newAsset = { description: description.trim(), amount: parsedAmount, category };
+      await addDoc(collection(db, `users/${userId}/assets`), newAsset);
+      showSuccessAlert('¡Activo añadido!');
+      setDescription(''); setAmount(''); setCategory('Vehículo');
+    } catch (error) {
+      showOperationError(error);
+    }
   };
 
   const handleDelete = async (type, id) => {
     const result = await showConfirmDialog('¿Estás seguro?', 'Esta acción no se puede deshacer.');
     if (result.isConfirmed) {
-      await deleteDoc(doc(db, `users/${userId}/assets`, id));
-      showSuccessAlert('¡Eliminado!');
+      try {
+        await deleteDoc(doc(db, `users/${userId}/assets`, id));
+        showSuccessAlert('¡Eliminado!');
+      } catch (error) {
+        showOperationError(error);
+      }
     }
   };
 

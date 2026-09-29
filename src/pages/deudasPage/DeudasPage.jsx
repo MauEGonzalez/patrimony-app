@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { db } from '../../firebaseConfig.js';
-import { collection, onSnapshot, addDoc, deleteDoc, doc, query } from "firebase/firestore";
+import { collection, onSnapshot, addDoc, deleteDoc, doc, query, writeBatch } from "firebase/firestore";
 import { useAuth } from '../../context/AuthContext.jsx';
-import { showSuccessAlert, showErrorAlert, showConfirmDialog } from '../../utils/alerts.js';
-import { formatCurrency } from '../../utils/helpers.js';
+import { showSuccessAlert, showErrorAlert, showConfirmDialog, showOperationError } from '../../utils/alerts.js';
+import { formatCurrency, getTodayISO, parseAmount } from '../../utils/helpers.js';
 import AddTransactionForm from '../../components/addTransactionForm/AddTransactionForm.jsx';
 import ItemList from '../../components/itemList/ItemList.jsx';
 import EditModal from '../../components/editModal/EditModal.jsx';
@@ -17,7 +17,6 @@ export default function DeudasPage() {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [dueDate, setDueDate] = useState('');
-  const [formType, setFormType] = useState('debt');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
 
@@ -47,10 +46,15 @@ export default function DeudasPage() {
     e.preventDefault();
     const userId = currentUser?.uid;
     if (!userId) { showErrorAlert('Error', 'Refresca la página.'); return; }
-    if (!description.trim() || !amount || !dueDate) { showErrorAlert('Faltan datos', 'Todos los campos son obligatorios.'); return; };
-    await addDoc(collection(db, `users/${userId}/debts`), { description, amount: parseFloat(amount), dueDate });
-    showSuccessAlert('¡Deuda añadida!');
-    setDescription(''); setAmount(''); setDueDate('');
+    const parsedAmount = parseAmount(amount);
+    if (!description.trim() || !parsedAmount || !dueDate) { showErrorAlert('Faltan datos', 'Completá todos los campos con un monto mayor a cero.'); return; };
+    try {
+      await addDoc(collection(db, `users/${userId}/debts`), { description: description.trim(), amount: parsedAmount, dueDate });
+      showSuccessAlert('¡Deuda añadida!');
+      setDescription(''); setAmount(''); setDueDate('');
+    } catch (error) {
+      showOperationError(error);
+    }
   };
 
   const handleDelete = async (type, id) => {
@@ -58,8 +62,12 @@ export default function DeudasPage() {
     if (!userId) return;
     const result = await showConfirmDialog('¿Estás seguro?', 'Esta acción no se puede deshacer.');
     if (result.isConfirmed) {
-      await deleteDoc(doc(db, `users/${userId}/debts`, id));
-      showSuccessAlert('¡Eliminado!');
+      try {
+        await deleteDoc(doc(db, `users/${userId}/debts`, id));
+        showSuccessAlert('¡Eliminado!');
+      } catch (error) {
+        showOperationError(error);
+      }
     }
   };
 
@@ -77,17 +85,25 @@ export default function DeudasPage() {
             description: `Pago: ${debt.description}`,
             amount: debt.amount,
             category: 'Pago de Deudas',
-            date: new Date().toISOString().split('T')[0]
+            date: getTodayISO()
         };
-        await addDoc(collection(db, `users/${userId}/expenses`), newExpense);
-        await deleteDoc(doc(db, `users/${userId}/debts`, debt.id));
-        showSuccessAlert('¡Deuda pagada!');
+        // Usamos un batch para que ambas operaciones se hagan juntas:
+        // o se crea el gasto Y se borra la deuda, o no pasa ninguna de las dos.
+        try {
+          const batch = writeBatch(db);
+          batch.set(doc(collection(db, `users/${userId}/expenses`)), newExpense);
+          batch.delete(doc(db, `users/${userId}/debts`, debt.id));
+          await batch.commit();
+          showSuccessAlert('¡Deuda pagada!');
+        } catch (error) {
+          showOperationError(error);
+        }
     }
   };
   
   const formProps = {
-    formData: { formType, description, amount, dueDate },
-    handleFormChange: { setDescription, setAmount, setDueDate, setFormType },
+    formData: { formType: 'debt', description, amount, dueDate },
+    handleFormChange: { setDescription, setAmount, setDueDate },
     handleFormSubmit
   };
 

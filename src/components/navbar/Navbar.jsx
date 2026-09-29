@@ -22,7 +22,7 @@ export default function Navbar({ isOpen, onClose }) {
         </button>
       </div>
       <nav className={styles.nav}>
-        <NavLink to="/" className={({ isActive }) => isActive ? `${styles.link} ${styles.active}` : styles.link} onClick={handleLinkClick}>
+        <NavLink to="/" end className={({ isActive }) => isActive ? `${styles.link} ${styles.active}` : styles.link} onClick={handleLinkClick}>
           Dashboard
         </NavLink>
         <NavLink to="/ingresos" className={({ isActive }) => isActive ? `${styles.link} ${styles.active}` : styles.link} onClick={handleLinkClick}>

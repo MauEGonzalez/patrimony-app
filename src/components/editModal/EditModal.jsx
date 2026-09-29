@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { updateDoc, doc } from 'firebase/firestore';
 import { db } from '../../firebaseConfig.js';
-import { showSuccessAlert, showErrorAlert } from '../../utils/alerts.js';
+import { showSuccessAlert, showErrorAlert, showOperationError } from '../../utils/alerts.js';
+import { parseAmount } from '../../utils/helpers.js';
 import AddTransactionForm from '../addTransactionForm/AddTransactionForm.jsx';
 import styles from './EditModal.module.css';
 
@@ -29,21 +30,26 @@ export default function EditModal({ isOpen, onClose, item, type, userId }) {
 
   const handleUpdate = async (e) => {
     e.preventDefault();
-    if (!description.trim() || !amount) {
-      showErrorAlert('Error', 'Descripción y monto no pueden estar vacíos.');
+    const parsedAmount = parseAmount(amount);
+    if (!description.trim() || !parsedAmount) {
+      showErrorAlert('Error', 'Ingresá una descripción y un monto mayor a cero.');
       return;
     }
 
     const itemRef = doc(db, `users/${userId}/${type}`, item.id);
-    const updatedData = { description, amount: parseFloat(amount) };
+    const updatedData = { description: description.trim(), amount: parsedAmount };
 
     if (type === 'incomes' || type === 'expenses') updatedData.date = date;
     if (type === 'expenses' || type === 'assets') updatedData.category = category;
     if (type === 'debts') updatedData.dueDate = dueDate;
 
-    await updateDoc(itemRef, updatedData);
-    showSuccessAlert('¡Actualizado!');
-    onClose();
+    try {
+      await updateDoc(itemRef, updatedData);
+      showSuccessAlert('¡Actualizado!');
+      onClose();
+    } catch (error) {
+      showOperationError(error);
+    }
   };
   
   const formProps = {

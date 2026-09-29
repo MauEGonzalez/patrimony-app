@@ -4,8 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { db } from '../../firebaseConfig.js';
 import { collection, onSnapshot, query } from "firebase/firestore";
 import { useAuth } from '../../context/AuthContext.jsx';
-import { showSuccessAlert, showErrorAlert, showConfirmDialog } from '../../utils/alerts.js';
-import { today, formatCurrency } from '../../utils/helpers.js';
+import { getToday } from '../../utils/helpers.js';
 
 import ActionPlan from '../../components/actionPlan/ActionPlan.jsx';
 import Summary from '../../components/summary/Summary.jsx';
@@ -75,13 +74,18 @@ export default function DashboardPage() {
     
     // --- LÓGICA MEJORADA: El Plan de Acción ahora considera el balance del mes ---
     const actionPlan = useMemo(() => {
-        const upcomingDebts = debts.filter(d => new Date(d.dueDate + 'T00:00:00') >= today).sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
-        if (upcomingDebts.length === 0) return { debts: [], totalDailyTarget: 0 };
-        
-        const calculatedDebts = upcomingDebts.map(debt => {
+        if (debts.length === 0) return { debts: [], totalDailyTarget: 0 };
+
+        const today = getToday();
+        // Incluimos también las deudas vencidas: siguen pendientes y son las más urgentes.
+        const sortedDebts = [...debts].sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+        const calculatedDebts = sortedDebts.map(debt => {
           const dueDateObj = new Date(debt.dueDate + 'T00:00:00');
-          const daysUntilDue = Math.max(1, Math.ceil((dueDateObj - today) / (1000 * 60 * 60 * 24)));
-          let dailyTarget = debt.amount / daysUntilDue;
+          // Math.round evita errores de ±1 día en los cambios de horario de verano
+          const daysUntilDue = Math.round((dueDateObj - today) / (1000 * 60 * 60 * 24));
+          // Si vence hoy o ya venció, el objetivo es pagarla completa hoy
+          const dailyTarget = debt.amount / Math.max(1, daysUntilDue);
           return { ...debt, daysUntilDue, dailyTarget };
         });
 
@@ -116,7 +120,9 @@ export default function DashboardPage() {
         };
         processTransactions(incomes, 'ingresos');
         processTransactions(expenses, 'gastos');
-        return Object.values(monthlyData).sort((a, b) => a.month.localeCompare(b.month)).slice(-6);
+        // Ordenamos por la clave "AAAA-MM" (orden cronológico), no por el texto "Ene 2026",
+        // que se ordenaría alfabéticamente (Abr, Ago, Dic, Ene...).
+        return Object.keys(monthlyData).sort().slice(-6).map(key => monthlyData[key]);
     }, [incomes, expenses]);
     
     return (

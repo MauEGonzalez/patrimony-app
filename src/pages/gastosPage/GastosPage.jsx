@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { db } from '../../firebaseConfig.js';
 import { collection, onSnapshot, addDoc, deleteDoc, doc, query } from "firebase/firestore";
 import { useAuth } from '../../context/AuthContext.jsx';
-import { showSuccessAlert, showErrorAlert, showConfirmDialog } from '../../utils/alerts.js';
+import { showSuccessAlert, showErrorAlert, showConfirmDialog, showOperationError } from '../../utils/alerts.js';
+import { getTodayISO, parseAmount } from '../../utils/helpers.js';
 import ExpensesChart from '../../components/expensesChart/ExpensesChart.jsx';
 import AddTransactionForm from '../../components/addTransactionForm/AddTransactionForm.jsx';
 import ItemList from '../../components/itemList/ItemList.jsx';
@@ -16,9 +17,8 @@ export default function GastosPage() {
   const [filters, setFilters] = useState({ searchTerm: '', startDate: '', endDate: '' });
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(getTodayISO);
   const [category, setCategory] = useState('Varios');
-  const [formType, setFormType] = useState('expense');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
 
@@ -58,10 +58,15 @@ export default function GastosPage() {
     e.preventDefault();
     const userId = currentUser?.uid;
     if (!userId) { showErrorAlert('Error', 'Refresca la página.'); return; };
-    if (!description.trim() || !amount) { showErrorAlert('Faltan datos', 'Descripción y monto son obligatorios.'); return; };
-    await addDoc(collection(db, `users/${userId}/expenses`), { description, amount: parseFloat(amount), date, category });
-    showSuccessAlert('¡Gasto añadido!');
-    setDescription(''); setAmount(''); setCategory('Varios');
+    const parsedAmount = parseAmount(amount);
+    if (!description.trim() || !parsedAmount) { showErrorAlert('Faltan datos', 'Ingresá una descripción y un monto mayor a cero.'); return; };
+    try {
+      await addDoc(collection(db, `users/${userId}/expenses`), { description: description.trim(), amount: parsedAmount, date, category });
+      showSuccessAlert('¡Gasto añadido!');
+      setDescription(''); setAmount(''); setCategory('Varios');
+    } catch (error) {
+      showOperationError(error);
+    }
   };
 
   const handleDelete = async (type, id) => {
@@ -69,8 +74,12 @@ export default function GastosPage() {
     if (!userId) return;
     const result = await showConfirmDialog('¿Estás seguro?', 'Esta acción no se puede deshacer.');
     if (result.isConfirmed) {
-      await deleteDoc(doc(db, `users/${userId}/expenses`, id));
-      showSuccessAlert('¡Eliminado!');
+      try {
+        await deleteDoc(doc(db, `users/${userId}/expenses`, id));
+        showSuccessAlert('¡Eliminado!');
+      } catch (error) {
+        showOperationError(error);
+      }
     }
   };
 
@@ -80,8 +89,8 @@ export default function GastosPage() {
   };
   
   const formProps = {
-    formData: { formType, description, amount, date, category },
-    handleFormChange: { setDescription, setAmount, setDate, setCategory, setFormType },
+    formData: { formType: 'expense', description, amount, date, category },
+    handleFormChange: { setDescription, setAmount, setDate, setCategory },
     handleFormSubmit
   };
 

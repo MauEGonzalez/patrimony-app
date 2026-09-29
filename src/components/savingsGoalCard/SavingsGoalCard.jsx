@@ -41,6 +41,8 @@ export default function SavingsGoalCard({ goal, onDelete, onAddContribution, onW
       <div className={styles.actions}>
         <input 
           type="number"
+            min="0.01"
+            step="0.01"
           value={contribution}
           onChange={(e) => setContribution(e.target.value)}
           className={styles.input}
@@ -53,6 +55,8 @@ export default function SavingsGoalCard({ goal, onDelete, onAddContribution, onW
       <div className={styles.actions}>
         <input 
           type="number"
+            min="0.01"
+            step="0.01"
           value={withdrawal}
           onChange={(e) => setWithdrawal(e.target.value)}
           className={styles.input}

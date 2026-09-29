@@ -31,6 +31,8 @@ export default function AddGoalForm({ onAddGoal }) {
           <label htmlFor="targetAmount" className={styles.label}>Monto Objetivo</label>
           <input
             type="number"
+            min="0.01"
+            step="0.01"
             id="targetAmount"
             value={targetAmount}
             onChange={(e) => setTargetAmount(e.target.value)}

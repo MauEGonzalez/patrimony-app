@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { db } from '../../firebaseConfig.js';
 import { collection, onSnapshot, addDoc, deleteDoc, doc, query } from "firebase/firestore";
 import { useAuth } from '../../context/AuthContext.jsx';
-import { showSuccessAlert, showErrorAlert, showConfirmDialog } from '../../utils/alerts.js';
+import { showSuccessAlert, showErrorAlert, showConfirmDialog, showOperationError } from '../../utils/alerts.js';
+import { getTodayISO, parseAmount } from '../../utils/helpers.js';
 import AddTransactionForm from '../../components/addTransactionForm/AddTransactionForm.jsx';
 import ItemList from '../../components/itemList/ItemList.jsx';
 import EditModal from '../../components/editModal/EditModal.jsx';
@@ -15,8 +16,7 @@ export default function IngresosPage() {
   const [filters, setFilters] = useState({ searchTerm: '', startDate: '', endDate: '' });
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [formType, setFormType] = useState('income');
+  const [date, setDate] = useState(getTodayISO);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
 
@@ -46,10 +46,15 @@ export default function IngresosPage() {
     e.preventDefault();
     const userId = currentUser?.uid;
     if (!userId) { showErrorAlert('Error', 'Refresca la página.'); return; };
-    if (!description.trim() || !amount) { showErrorAlert('Faltan datos', 'Descripción y monto son obligatorios.'); return; };
-    await addDoc(collection(db, `users/${userId}/incomes`), { description, amount: parseFloat(amount), date });
-    showSuccessAlert('¡Ingreso añadido!');
-    setDescription(''); setAmount('');
+    const parsedAmount = parseAmount(amount);
+    if (!description.trim() || !parsedAmount) { showErrorAlert('Faltan datos', 'Ingresá una descripción y un monto mayor a cero.'); return; };
+    try {
+      await addDoc(collection(db, `users/${userId}/incomes`), { description: description.trim(), amount: parsedAmount, date });
+      showSuccessAlert('¡Ingreso añadido!');
+      setDescription(''); setAmount('');
+    } catch (error) {
+      showOperationError(error);
+    }
   };
 
   const handleDelete = async (type, id) => {
@@ -57,8 +62,12 @@ export default function IngresosPage() {
     if (!userId) return;
     const result = await showConfirmDialog('¿Estás seguro?', 'Esta acción no se puede deshacer.');
     if (result.isConfirmed) {
-      await deleteDoc(doc(db, `users/${userId}/incomes`, id));
-      showSuccessAlert('¡Eliminado!');
+      try {
+        await deleteDoc(doc(db, `users/${userId}/incomes`, id));
+        showSuccessAlert('¡Eliminado!');
+      } catch (error) {
+        showOperationError(error);
+      }
     }
   };
 
@@ -68,8 +77,8 @@ export default function IngresosPage() {
   };
   
   const formProps = {
-    formData: { formType, description, amount, date },
-    handleFormChange: { setDescription, setAmount, setDate, setFormType },
+    formData: { formType: 'income', description, amount, date },
+    handleFormChange: { setDescription, setAmount, setDate },
     handleFormSubmit
   };
 
