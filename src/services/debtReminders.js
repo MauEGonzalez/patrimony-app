@@ -66,6 +66,21 @@ export const syncDebtReminders = async (debts, t, formatMoney) => {
   return notifications.length;
 };
 
+// Id fijo para el aviso de prueba: queda fuera del rango que usan los avisos de deudas (< 2.000.000.000).
+const TEST_NOTIFICATION_ID = 2_100_000_000;
+export const TEST_NOTIFICATION_DELAY_MS = 10_000;
+
+/** (Solo builds de prueba) Muestra un aviso de ejemplo a los 10 segundos, para verificar que llegan. */
+export const sendTestNotification = (title, body) => LocalNotifications.schedule({
+  notifications: [{
+    id: TEST_NOTIFICATION_ID,
+    title,
+    body,
+    schedule: { at: new Date(Date.now() + TEST_NOTIFICATION_DELAY_MS), allowWhileIdle: true },
+    extra: { kind: 'test' },
+  }],
+});
+
 /** Pide permiso para notificaciones (Android 13+ / iOS). @returns {Promise<boolean>} */
 export const requestNotificationPermission = async () => {
   const current = await LocalNotifications.checkPermissions();

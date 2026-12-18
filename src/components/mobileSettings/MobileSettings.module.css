@@ -52,3 +52,17 @@
     height: 1.4rem;
     accent-color: #0ea5e9;
 }
+
+.testButton {
+    align-self: flex-start;
+    background: none;
+    color: #facc15;
+    border: 1px dashed #facc15;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+}
+
+.testButton:disabled {
+    opacity: 0.6;
+}

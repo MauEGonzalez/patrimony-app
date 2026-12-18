@@ -339,7 +339,9 @@
     "notificationsDenied": "Notifications are turned off for Patrimony. Turn them on in your phone settings.",
     "biometricLock": "Fingerprint lock",
     "biometricLockHint": "Ask for your fingerprint, Face ID or PIN when opening the app.",
-    "biometricUnavailable": "Your phone doesn't have a fingerprint, Face ID or PIN set up."
+    "biometricUnavailable": "Your phone doesn't have a fingerprint, Face ID or PIN set up.",
+    "testNotification": "Send test reminder (testing only)",
+    "testNotificationSent": "It'll arrive in 10 seconds. You can close the app."
   },
   "notFound": {
     "title": "Page not found",
@@ -350,7 +352,9 @@
     "tomorrowTitle": "A debt is due tomorrow",
     "tomorrowBody": "{{description}}: {{amount}}",
     "todayTitle": "A debt is due today",
-    "todayBody": "{{description}}: {{amount}}. Once you pay it, mark it as paid in Patrimony."
+    "todayBody": "{{description}}: {{amount}}. Once you pay it, mark it as paid in Patrimony.",
+    "testTitle": "Test reminder",
+    "testBody": "If you see this, due-date reminders work on your phone."
   },
   "biometric": {
     "title": "Unlock Patrimony",

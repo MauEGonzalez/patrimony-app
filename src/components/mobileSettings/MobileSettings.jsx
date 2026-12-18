@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePremium } from '../../hooks/usePremium.js';
 import { useDeviceSettings } from '../../hooks/useDeviceSettings.js';
-import { requestNotificationPermission } from '../../services/debtReminders.js';
+import { requestNotificationPermission, sendTestNotification } from '../../services/debtReminders.js';
 import { authenticate, canUseBiometrics } from '../../services/biometrics.js';
 import { showErrorAlert, showSuccessAlert } from '../../utils/alerts.js';
 import styles from './MobileSettings.module.css';
@@ -12,7 +12,7 @@ import styles from './MobileSettings.module.css';
 export default function MobileSettings() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isPremium } = usePremium();
+  const { isPremium, canSimulate } = usePremium();
   const { isNative, debtReminders, biometricLock, setDebtReminders, setBiometricLock } = useDeviceSettings();
   const [busy, setBusy] = useState(false);
 
@@ -46,6 +46,24 @@ export default function MobileSettings() {
     await setBiometricLock(enabled);
   });
 
+  // Solo en builds de prueba (mismo criterio que "Simular Premium"): nunca en la versión publicada.
+  const handleTestNotification = async () => {
+    setBusy(true);
+    try {
+      if (!(await requestNotificationPermission())) {
+        showErrorAlert(t('profile.debtReminders'), t('profile.notificationsDenied'));
+        return;
+      }
+      await sendTestNotification(t('reminders.testTitle'), t('reminders.testBody'));
+      showSuccessAlert(t('profile.testNotificationSent'));
+    } catch (error) {
+      console.error(error);
+      showErrorAlert(t('profile.debtReminders'), t('alerts.operationErrorText'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const rows = [
     { id: 'reminders', label: t('profile.debtReminders'), hint: t('profile.debtRemindersHint'), checked: isPremium && debtReminders, onChange: toggleReminders },
     { id: 'biometric', label: t('profile.biometricLock'), hint: t('profile.biometricLockHint'), checked: isPremium && biometricLock, onChange: toggleBiometric },
@@ -73,6 +91,11 @@ export default function MobileSettings() {
           />
         </label>
       ))}
+      {canSimulate && (
+        <button type="button" className={styles.testButton} onClick={handleTestNotification} disabled={busy}>
+          {t('profile.testNotification')}
+        </button>
+      )}
     </section>
   );
 }

@@ -339,7 +339,9 @@
     "notificationsDenied": "Las notificaciones están desactivadas para Patrimony. Activalas desde los ajustes del teléfono.",
     "biometricLock": "Bloqueo con huella",
     "biometricLockHint": "Pide tu huella, Face ID o PIN al abrir la app.",
-    "biometricUnavailable": "Tu teléfono no tiene huella, Face ID ni PIN configurado."
+    "biometricUnavailable": "Tu teléfono no tiene huella, Face ID ni PIN configurado.",
+    "testNotification": "Enviar aviso de prueba (solo en pruebas)",
+    "testNotificationSent": "Te va a llegar en 10 segundos. Podés cerrar la app."
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -350,7 +352,9 @@
     "tomorrowTitle": "Mañana vence una deuda",
     "tomorrowBody": "{{description}}: {{amount}}",
     "todayTitle": "Hoy vence una deuda",
-    "todayBody": "{{description}}: {{amount}}. Cuando la pagues, marcala como pagada en Patrimony."
+    "todayBody": "{{description}}: {{amount}}. Cuando la pagues, marcala como pagada en Patrimony.",
+    "testTitle": "Aviso de prueba",
+    "testBody": "Si ves esto, los avisos de vencimiento funcionan en tu teléfono."
   },
   "biometric": {
     "title": "Desbloquear Patrimony",
