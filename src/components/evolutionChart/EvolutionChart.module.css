@@ -1,8 +1,8 @@
 .chartWrapper {
-    background-color: #1f2937;
+    background-color: var(--surface);
     padding: 1.5rem;
-    border-radius: 1rem;
-    border: 1px solid #374151;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
     /* Altura mínima para que el gráfico se vea bien */
     min-height: 400px;
     display: flex;
@@ -20,16 +20,16 @@
 
 .title {
     font-size: 1.25rem;
-    font-weight: bold;
-    color: #d1d5db;
+    font-weight: 800;
+    color: var(--text);
     margin: 0;
     text-align: left;
 }
 
 .rangeSelect {
-    background-color: #374151;
-    color: #e5e7eb;
-    border: 1px solid #4b5563;
-    border-radius: 0.5rem;
+    background-color: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     padding: 0.45rem 0.75rem;
 }

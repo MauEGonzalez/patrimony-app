@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { useProfile } from '../../hooks/useProfile.js';
 import { usePremium } from '../../hooks/usePremium.js';
 import { useDeviceSettings } from '../../hooks/useDeviceSettings.js';
+import { useTheme } from '../../hooks/useTheme.js';
 import { showSuccessAlert, showErrorAlert, showOperationError } from '../../utils/alerts';
 import { UserCircleIcon } from '../../components/icons/Icons';
 import AvatarSelector from '../../components/avatarSelector/AvatarSelector';
@@ -25,7 +26,8 @@ export default function ProfilePage() {
   const [selectedAvatar, setSelectedAvatar] = useState(currentUser?.photoURL || '');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
-  const [preferences, setPreferences] = useState({ country, currency, language });
+  const { preference: theme } = useTheme();
+  const [preferences, setPreferences] = useState({ country, currency, language, theme });
 
   // Si el usuario prueba otro idioma pero se va sin guardar, volvemos al idioma guardado.
   const savedLanguage = useRef(language);

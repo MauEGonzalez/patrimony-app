@@ -4,6 +4,7 @@ import AuthProvider from './context/AuthContext.jsx';
 import ProtectedRoute from './components/protectedRoute/ProtectedRoute.jsx';
 import ProfileProvider from './context/ProfileProvider.jsx';
 import PremiumProvider from './context/PremiumProvider.jsx';
+import ThemeProvider from './context/ThemeProvider.jsx';
 import DeviceSettingsProvider from './context/DeviceSettingsProvider.jsx';
 import NativeShell from './components/nativeShell/NativeShell.jsx';
 import MainLayout from './layouts/MainLayout.jsx';
@@ -25,13 +26,14 @@ const PremiumPage = lazy(() => import('./pages/premiumPage/PremiumPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/notFoundPage/NotFoundPage.jsx'));
 
 const fullScreenFallback = (
-  <div style={{ minHeight: '100vh', backgroundColor: '#111827' }} />
+  <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg)' }} />
 );
 
 export default function App() {
   return (
     <AuthProvider>
       <ProfileProvider>
+      <ThemeProvider>
       <PremiumProvider>
       <DeviceSettingsProvider>
       <NativeShell />
@@ -59,6 +61,7 @@ export default function App() {
       </Suspense>
       </DeviceSettingsProvider>
       </PremiumProvider>
+      </ThemeProvider>
       </ProfileProvider>
     </AuthProvider>
   );

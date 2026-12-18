@@ -1,30 +1,53 @@
 .mainGrid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
 }
 
 @media (min-width: 1024px) {
     .mainGrid {
-        /* Definimos una grilla de 2 columnas */
-        grid-template-columns: 1fr 2fr;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 1.5rem;
+        align-items: start;
     }
 }
 
 .column {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.25rem;
+    min-width: 0;
 }
 
-/* --- NUEVO: Estilo para el contenedor del gráfico --- */
 .chartSection {
-    margin-top: 2rem;
+    min-width: 0;
 }
 
-/* Hacemos que ocupe las dos columnas en pantallas grandes */
 @media (min-width: 1024px) {
     .chartSection {
-        grid-column: 1 / -1; /* Ocupa desde la primera a la última columna */
+        grid-column: 1 / -1;
     }
+}
+
+.quickLinks {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.quickLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    background-color: var(--surface-2);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.quickLink:hover {
+    background-color: var(--primary-soft);
+    color: var(--primary-text);
 }

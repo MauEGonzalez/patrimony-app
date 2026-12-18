@@ -1,10 +1,30 @@
 .loader {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 1rem;
     min-height: 100vh;
-    background-color: #111827;
-    color: white;
+    background-color: var(--bg);
+    color: var(--text);
     text-align: center;
     padding: 1rem;
+}
+
+.coin {
+    animation: bob 1.4s ease-in-out infinite;
+}
+
+.text {
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+@keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-10px) rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .coin { animation: none; }
 }

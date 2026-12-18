@@ -1,9 +1,11 @@
 {
   "app": {
-    "name": "Patrimony",
-    "tagline": "Tu planificador financiero personal",
-    "loading": "Cargando Patrimony...",
-    "pageLoading": "Cargando..."
+    "name": "Moneyito",
+    "tagline": "Tu plata, en orden y con buena onda",
+    "loading": "Cargando Moneyito...",
+    "pageLoading": "Cargando...",
+    "greeting": "¡Hola! 👋",
+    "greetingName": "¡Hola, {{name}}! 👋"
   },
   "common": {
     "add": "Añadir",
@@ -39,7 +41,13 @@
     "loggedInAs": "Conectado como",
     "login": "Iniciar Sesión",
     "register": "Crear Cuenta",
-    "userMenu": "Menú de usuario"
+    "userMenu": "Menú de usuario",
+    "menu": "Secciones",
+    "bottomNav": "Navegación principal",
+    "home": "Inicio",
+    "goals": "Metas",
+    "more": "Más",
+    "quickAdd": "Cargar movimiento"
   },
   "auth": {
     "loginTitle": "Iniciar Sesión",
@@ -64,7 +72,8 @@
     "country": "País",
     "currency": "Moneda principal",
     "language": "Idioma",
-    "continue": "Empezar"
+    "continue": "Empezar",
+    "theme": "Tema"
   },
   "languages": {
     "es": "Español",
@@ -147,7 +156,9 @@
     "date": "Fecha: {{date}}",
     "empty": "Todavía no hay nada cargado acá.",
     "pay": "Marcar como pagada",
-    "originalAmount": "{{amount}} a {{rate}}"
+    "originalAmount": "{{amount}} a {{rate}}",
+    "today": "Hoy",
+    "yesterday": "Ayer"
   },
   "dashboard": {
     "actionPlanTitle": "Plan de Acción de Deudas",
@@ -173,7 +184,17 @@
     "legendExpenses": "Gastos",
     "budgetAlertsTitle": "Alertas de Presupuesto",
     "budgetOver": "{{category}}: te pasaste del presupuesto ({{percent}}%)",
-    "budgetNear": "{{category}}: usaste el {{percent}}% del presupuesto"
+    "budgetNear": "{{category}}: usaste el {{percent}}% del presupuesto",
+    "monthHeading": "Así va tu {{month}}",
+    "leftThisMonth": "Te queda este mes",
+    "recentMovements": "Últimos movimientos",
+    "incomeLabel": "Ingreso",
+    "mood": {
+      "empty": "Cargá tu primer movimiento para arrancar",
+      "great": "¡Vas bárbaro este mes!",
+      "tight": "Ojo, venís justito",
+      "over": "Este mes vas en rojo, ¡a ajustar!"
+    }
   },
   "incomes": {
     "title": "Gestión de Ingresos",
@@ -241,7 +262,7 @@
     "deleteTitle": "¿Eliminar plantilla?",
     "deleteText": "Esto no afecta los gastos que ya registraste.",
     "autoLog": "Registrar automáticamente",
-    "autoLogHint": "Patrimony carga el gasto solo en cada fecha.",
+    "autoLogHint": "Moneyito carga el gasto solo en cada fecha.",
     "firstDate": "Primera fecha",
     "missingFirstDate": "Elegí la primera fecha para registrarlo automáticamente.",
     "autoBadge": "Automático · próximo {{date}}",
@@ -279,7 +300,7 @@
   },
   "premium": {
     "badge": "PRO",
-    "title": "Patrimony Premium",
+    "title": "Moneyito Premium",
     "subtitle": "Todo lo que ya usás sigue siendo gratis. Premium suma herramientas para tomar el control de verdad.",
     "featureCurrency": "Cargá movimientos en dólares u otra moneda, con cotización automática",
     "featureAutoRecurring": "Gastos recurrentes que se registran solos",
@@ -295,11 +316,12 @@
     "yearlySaving": "Ahorrás {{percent}}%",
     "subscribe": "Suscribirme",
     "comingSoon": "Las suscripciones llegan muy pronto con la app móvil. ¡Gracias por tu paciencia!",
-    "alreadyPremium": "¡Ya sos Premium! Gracias por apoyar Patrimony.",
+    "alreadyPremium": "¡Ya sos Premium! Gracias por apoyar Moneyito.",
     "lockedTitle": "Función Premium",
-    "lockedText": "{{feature}} es parte de Patrimony Premium.",
+    "lockedText": "{{feature}} es parte de Moneyito Premium.",
     "seePlans": "Ver planes",
-    "devToggle": "Simular Premium (solo en desarrollo)"
+    "devToggle": "Simular Premium (solo en desarrollo)",
+    "active": "Activo ✓"
   },
   "profile": {
     "title": "Mi Perfil",
@@ -336,7 +358,7 @@
     "debtReminders": "Avisos de vencimiento",
     "debtRemindersHint": "Te avisamos el día anterior y el día que vence cada deuda, a las 9:00.",
     "debtRemindersOn": "¡Avisos activados!",
-    "notificationsDenied": "Las notificaciones están desactivadas para Patrimony. Activalas desde los ajustes del teléfono.",
+    "notificationsDenied": "Las notificaciones están desactivadas para Moneyito. Activalas desde los ajustes del teléfono.",
     "biometricLock": "Bloqueo con huella",
     "biometricLockHint": "Pide tu huella, Face ID o PIN al abrir la app.",
     "biometricUnavailable": "Tu teléfono no tiene huella, Face ID ni PIN configurado.",
@@ -352,15 +374,20 @@
     "tomorrowTitle": "Mañana vence una deuda",
     "tomorrowBody": "{{description}}: {{amount}}",
     "todayTitle": "Hoy vence una deuda",
-    "todayBody": "{{description}}: {{amount}}. Cuando la pagues, marcala como pagada en Patrimony.",
+    "todayBody": "{{description}}: {{amount}}. Cuando la pagues, marcala como pagada en Moneyito.",
     "testTitle": "Aviso de prueba",
     "testBody": "Si ves esto, los avisos de vencimiento funcionan en tu teléfono."
   },
   "biometric": {
-    "title": "Desbloquear Patrimony",
+    "title": "Desbloquear Moneyito",
     "reason": "Confirmá que sos vos para ver tus finanzas",
     "confirm": "Confirmá tu identidad para activar el bloqueo",
     "locked": "Tus finanzas están protegidas.",
     "unlock": "Desbloquear"
+  },
+  "themes": {
+    "system": "Como el sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
   }
 }

@@ -5,8 +5,8 @@ import { Preferences } from '@capacitor/preferences';
 // en la web, Preferences usa localStorage.
 
 export const DEVICE_PREFS = {
-  debtReminders: 'patrimony.debtReminders',
-  biometricLock: 'patrimony.biometricLock',
+  debtReminders: 'moneyito.debtReminders',
+  biometricLock: 'moneyito.biometricLock',
 };
 
 export const getBoolPref = async (key) => {

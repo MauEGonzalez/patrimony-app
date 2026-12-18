@@ -4,8 +4,8 @@
 
 .title {
     font-size: 2rem;
-    font-weight: bold;
-    color: white;
+    font-weight: 800;
+    color: var(--text);
 }
 
 .grid {
@@ -27,20 +27,20 @@
 }
 
 .card {
-    background-color: #1f2937;
+    background-color: var(--surface);
     padding: 1.5rem;
-    border-radius: 1rem;
-    border: 1px solid #374151;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
 }
 
 .cardTitle {
     font-size: 1.25rem;
-    font-weight: bold;
-    color: #d1d5db;
+    font-weight: 800;
+    color: var(--text);
     margin-bottom: 1rem;
 } 
 .totalAmount {
     font-size: 2rem;
-    font-weight: bold;
-    color: #38bdf8;
+    font-weight: 800;
+    color: var(--primary-text);
 }

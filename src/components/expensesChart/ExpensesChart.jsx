@@ -2,14 +2,15 @@ import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import { useProfile } from '../../hooks/useProfile.js';
+import { useTheme } from '../../hooks/useTheme.js';
+import { CATEGORY_COLORS } from '../../constants/themeColors.js';
 import styles from './ExpensesChart.module.css';
 
-// Colores vibrantes para cada segmento del gráfico
-const COLORS = ['#0ea5e9', '#f97316', '#10b981', '#eab308', '#8b5cf6', '#ec4899', '#64748b', '#ef4444'];
 
 export default function ExpensesChart({ data }) {
   const { t } = useTranslation();
   const { formatMoney } = useProfile();
+  const { colors } = useTheme();
   if (!data || data.length === 0) {
     return (
       <div className={styles.chartContainer}>
@@ -32,18 +33,18 @@ export default function ExpensesChart({ data }) {
             cy="50%"
             labelLine={false}
             outerRadius="80%"
-            fill="#8884d8"
             dataKey="value"
             nameKey="name"
           >
             {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+              <Cell key={entry.key ?? index} fill={CATEGORY_COLORS[entry.key] ?? colors.axis} stroke={colors.tooltipBg} strokeWidth={2} />
             ))}
           </Pie>
           <Tooltip 
             formatter={(value) => formatMoney(value)}
-            cursor={{ fill: 'rgba(255, 255, 255, 0.1)' }}
-            contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '0.5rem' }}
+            cursor={{ fill: colors.cursor }}
+            contentStyle={{ backgroundColor: colors.tooltipBg, border: `1px solid ${colors.tooltipBorder}`, borderRadius: '14px' }}
+            itemStyle={{ color: colors.text }}
           />
           <Legend />
         </PieChart>

@@ -6,8 +6,8 @@
 
 .title {
     font-size: 1.25rem;
-    font-weight: bold;
-    color: #d1d5db;
+    font-weight: 800;
+    color: var(--text);
     margin: 0;
 }
 
@@ -26,22 +26,22 @@
 }
 
 .label {
-    color: #e5e7eb;
-    font-weight: 600;
+    color: var(--text);
+    font-weight: 800;
 }
 
 .hint {
-    color: #9ca3af;
+    color: var(--text-muted);
     font-size: 0.85rem;
 }
 
 .badge {
     margin-left: 0.5rem;
     font-size: 0.6rem;
-    font-weight: bold;
-    color: #111827;
-    background-color: #facc15;
-    border-radius: 0.25rem;
+    font-weight: 800;
+    color: var(--on-gold);
+    background-color: var(--gold);
+    border-radius: var(--radius-sm);
     padding: 0.05rem 0.3rem;
     vertical-align: middle;
 }
@@ -50,15 +50,15 @@
     flex-shrink: 0;
     width: 1.4rem;
     height: 1.4rem;
-    accent-color: #0ea5e9;
+    accent-color: var(--primary);
 }
 
 .testButton {
     align-self: flex-start;
     background: none;
-    color: #facc15;
-    border: 1px dashed #facc15;
-    border-radius: 0.5rem;
+    color: var(--warning);
+    border: 1px dashed var(--warning);
+    border-radius: var(--radius-sm);
     padding: 0.5rem 1rem;
     cursor: pointer;
 }

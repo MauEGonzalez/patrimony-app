@@ -1,4 +1,4 @@
-package com.maurogonzalez.patrimony;
+package com.maurogonzalez.moneyito;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

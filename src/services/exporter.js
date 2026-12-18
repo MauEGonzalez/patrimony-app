@@ -104,8 +104,8 @@ export const exportToPdf = async ({ fileName, title, subtitle, columns, items, f
     head: [columns.map(col => col.header)],
     body,
     foot,
-    headStyles: { fillColor: [2, 132, 199] },
-    footStyles: { fillColor: [229, 231, 235], textColor: 20, fontStyle: 'bold' },
+    headStyles: { fillColor: [10, 122, 70] },
+    footStyles: { fillColor: [234, 242, 236], textColor: [23, 36, 29], fontStyle: 'bold' },
     columnStyles: Object.fromEntries(
       columns.map((col, i) => [i, col.type === 'number' ? { halign: 'right' } : {}])
     ),

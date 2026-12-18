@@ -1,9 +1,11 @@
 {
   "app": {
-    "name": "Patrimony",
-    "tagline": "Your personal financial planner",
-    "loading": "Loading Patrimony...",
-    "pageLoading": "Loading..."
+    "name": "Moneyito",
+    "tagline": "Your money, sorted, with a smile",
+    "loading": "Loading Moneyito...",
+    "pageLoading": "Loading...",
+    "greeting": "Hi there! 👋",
+    "greetingName": "Hi, {{name}}! 👋"
   },
   "common": {
     "add": "Add",
@@ -39,7 +41,13 @@
     "loggedInAs": "Signed in as",
     "login": "Log In",
     "register": "Sign Up",
-    "userMenu": "User menu"
+    "userMenu": "User menu",
+    "menu": "Sections",
+    "bottomNav": "Main navigation",
+    "home": "Home",
+    "goals": "Goals",
+    "more": "More",
+    "quickAdd": "Add entry"
   },
   "auth": {
     "loginTitle": "Log In",
@@ -64,7 +72,8 @@
     "country": "Country",
     "currency": "Main currency",
     "language": "Language",
-    "continue": "Get started"
+    "continue": "Get started",
+    "theme": "Theme"
   },
   "languages": {
     "es": "Español",
@@ -147,7 +156,9 @@
     "date": "Date: {{date}}",
     "empty": "Nothing here yet.",
     "pay": "Mark as paid",
-    "originalAmount": "{{amount}} at {{rate}}"
+    "originalAmount": "{{amount}} at {{rate}}",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "dashboard": {
     "actionPlanTitle": "Debt Action Plan",
@@ -173,7 +184,17 @@
     "legendExpenses": "Expenses",
     "budgetAlertsTitle": "Budget Alerts",
     "budgetOver": "{{category}}: you went over budget ({{percent}}%)",
-    "budgetNear": "{{category}}: you've used {{percent}}% of your budget"
+    "budgetNear": "{{category}}: you've used {{percent}}% of your budget",
+    "monthHeading": "Here’s your {{month}} so far",
+    "leftThisMonth": "Left this month",
+    "recentMovements": "Recent activity",
+    "incomeLabel": "Income",
+    "mood": {
+      "empty": "Add your first entry to get started",
+      "great": "You’re doing great this month!",
+      "tight": "Heads up, it’s getting tight",
+      "over": "You’re in the red this month"
+    }
   },
   "incomes": {
     "title": "Income",
@@ -241,7 +262,7 @@
     "deleteTitle": "Delete template?",
     "deleteText": "This doesn't affect expenses you already logged.",
     "autoLog": "Log automatically",
-    "autoLogHint": "Patrimony logs the expense for you on each date.",
+    "autoLogHint": "Moneyito logs the expense for you on each date.",
     "firstDate": "First date",
     "missingFirstDate": "Choose the first date to log it automatically.",
     "autoBadge": "Automatic · next {{date}}",
@@ -279,7 +300,7 @@
   },
   "premium": {
     "badge": "PRO",
-    "title": "Patrimony Premium",
+    "title": "Moneyito Premium",
     "subtitle": "Everything you already use stays free. Premium adds tools to take real control of your money.",
     "featureCurrency": "Enter transactions in dollars or other currencies, with automatic exchange rates",
     "featureAutoRecurring": "Recurring expenses that log themselves",
@@ -295,11 +316,12 @@
     "yearlySaving": "Save {{percent}}%",
     "subscribe": "Subscribe",
     "comingSoon": "Subscriptions are coming very soon with the mobile app. Thanks for your patience!",
-    "alreadyPremium": "You're Premium! Thanks for supporting Patrimony.",
+    "alreadyPremium": "You're Premium! Thanks for supporting Moneyito.",
     "lockedTitle": "Premium feature",
-    "lockedText": "{{feature}} is part of Patrimony Premium.",
+    "lockedText": "{{feature}} is part of Moneyito Premium.",
     "seePlans": "See plans",
-    "devToggle": "Simulate Premium (development only)"
+    "devToggle": "Simulate Premium (development only)",
+    "active": "Active ✓"
   },
   "profile": {
     "title": "My Profile",
@@ -336,7 +358,7 @@
     "debtReminders": "Due-date reminders",
     "debtRemindersHint": "We'll remind you the day before and the day each debt is due, at 9:00 AM.",
     "debtRemindersOn": "Reminders turned on!",
-    "notificationsDenied": "Notifications are turned off for Patrimony. Turn them on in your phone settings.",
+    "notificationsDenied": "Notifications are turned off for Moneyito. Turn them on in your phone settings.",
     "biometricLock": "Fingerprint lock",
     "biometricLockHint": "Ask for your fingerprint, Face ID or PIN when opening the app.",
     "biometricUnavailable": "Your phone doesn't have a fingerprint, Face ID or PIN set up.",
@@ -352,15 +374,20 @@
     "tomorrowTitle": "A debt is due tomorrow",
     "tomorrowBody": "{{description}}: {{amount}}",
     "todayTitle": "A debt is due today",
-    "todayBody": "{{description}}: {{amount}}. Once you pay it, mark it as paid in Patrimony.",
+    "todayBody": "{{description}}: {{amount}}. Once you pay it, mark it as paid in Moneyito.",
     "testTitle": "Test reminder",
     "testBody": "If you see this, due-date reminders work on your phone."
   },
   "biometric": {
-    "title": "Unlock Patrimony",
+    "title": "Unlock Moneyito",
     "reason": "Confirm it's you to see your finances",
     "confirm": "Confirm your identity to turn on the lock",
     "locked": "Your finances are protected.",
     "unlock": "Unlock"
+  },
+  "themes": {
+    "system": "Match system",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

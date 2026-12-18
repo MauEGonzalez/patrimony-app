@@ -1,23 +1,23 @@
 {
-  "appId": "com.maurogonzalez.patrimony",
-  "appName": "Patrimony",
+  "appId": "com.maurogonzalez.moneyito",
+  "appName": "Moneyito",
   "webDir": "dist",
-  "backgroundColor": "#111827",
+  "backgroundColor": "#12B76A",
   "android": {
-    "backgroundColor": "#111827"
+    "backgroundColor": "#12B76A"
   },
   "plugins": {
     "SystemBars": {
-      "style": "DARK",
+      "style": "LIGHT",
       "insetsHandling": "native"
     },
     "SplashScreen": {
       "launchAutoHide": false,
-      "backgroundColor": "#111827",
+      "backgroundColor": "#12B76A",
       "showSpinner": false
     },
     "LocalNotifications": {
-      "iconColor": "#0EA5E9"
+      "iconColor": "#12B76A"
     }
   }
 }

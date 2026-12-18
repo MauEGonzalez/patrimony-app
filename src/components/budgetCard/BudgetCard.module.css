@@ -1,21 +1,21 @@
 .card {
-    background-color: #1f2937;
-    border: 1px solid #374151;
-    border-radius: 1rem;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 1.25rem 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    --bar-color: #4ade80;
+    --bar-color: var(--income);
 }
 
 .warning {
-    --bar-color: #facc15;
+    --bar-color: var(--warning-bar);
 }
 
 .over {
-    --bar-color: #f87171;
-    border-color: #7f1d1d;
+    --bar-color: var(--expense);
+    border-color: var(--expense);
 }
 
 .header {
@@ -28,19 +28,19 @@
 .category {
     margin: 0;
     font-size: 1.125rem;
-    color: #e5e7eb;
+    color: var(--text);
 }
 
 .deleteButton {
     background: none;
     border: none;
-    color: #9ca3af;
+    color: var(--text-muted);
     cursor: pointer;
     padding: 0.25rem;
 }
 
 .deleteButton:hover {
-    color: #f87171;
+    color: var(--expense);
 }
 
 .deleteButton svg {
@@ -50,12 +50,12 @@
 
 .amounts {
     margin: 0;
-    color: #d1d5db;
+    color: var(--text);
 }
 
 .track {
     height: 0.6rem;
-    background-color: #374151;
+    background-color: var(--surface-2);
     border-radius: 9999px;
     overflow: hidden;
 }

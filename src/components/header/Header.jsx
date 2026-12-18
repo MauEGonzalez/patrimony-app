@@ -4,12 +4,14 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { logout } from '../../services/session.js';
 import { MenuIcon, UserCircleIcon } from '../icons/Icons';
 import { useTranslation } from 'react-i18next';
+import Logo from '../logo/Logo.jsx';
 import styles from './Header.module.css';
 
 export default function Header({ onMenuClick }) {
   const { t } = useTranslation();
   const { currentUser, loading } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const firstName = currentUser?.displayName?.trim().split(/\s+/)[0];
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -41,13 +43,14 @@ export default function Header({ onMenuClick }) {
         <button type="button" onClick={onMenuClick} className={styles.menuButton} aria-label={t('nav.openMenu')}>
           <MenuIcon />
         </button>
-      </div>
       <Link to="/" className={styles.logoLink}>
-        <div className={styles.logoContainer}>
-          <h1 className={styles.logoTitle}>{t('app.name')}</h1>
-          <p className={styles.logoSubtitle}>{t('app.tagline')}</p>
-        </div>
+        <Logo size={34} />
+        <span className={styles.logoTitle}>{t('app.name')}</span>
       </Link>
+      </div>
+      <p className={styles.greeting}>
+        {firstName ? t('app.greetingName', { name: firstName }) : t('app.greeting')}
+      </p>
       <div className={styles.userMenu} ref={dropdownRef}>
         {/* No renderizamos el menú hasta que la carga de auth haya terminado */}
         {!loading && (

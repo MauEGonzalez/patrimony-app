@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useFinanceData } from '../../hooks/useFinanceData.js';
 import { usePremium } from '../../hooks/usePremium.js';
@@ -8,7 +8,7 @@ import { buildMonthlySeries } from '../../utils/charts.js';
 import { computeBudgetStatus } from '../../utils/budgets.js';
 
 import ActionPlan from '../../components/actionPlan/ActionPlan.jsx';
-import Summary from '../../components/summary/Summary.jsx';
+import MonthOverview from '../../components/monthOverview/MonthOverview.jsx';
 import ItemList from '../../components/itemList/ItemList.jsx';
 import EvolutionChart from '../../components/evolutionChart/EvolutionChart.jsx';
 import { CHART_RANGES } from '../../constants/chartRanges.js';
@@ -83,21 +83,34 @@ export default function DashboardPage() {
         [isPremium, budgets, expenses]
     );
 
-    const recentIncomes = useMemo(() => [...incomes].sort(byDateDesc).slice(0, 5), [incomes]);
-    const recentExpenses = useMemo(() => [...expenses].sort(byDateDesc).slice(0, 5), [expenses]);
+    // Ingresos y gastos juntos, los más nuevos primero
+    const recentMovements = useMemo(() => [
+        ...incomes.map(item => ({ ...item, kind: 'incomes' })),
+        ...expenses.map(item => ({ ...item, kind: 'expenses' })),
+    ].sort(byDateDesc).slice(0, 6), [incomes, expenses]);
     const upcomingDebts = useMemo(() => [...debts].sort(byDueDateAsc).slice(0, 5), [debts]);
 
     return (
         <div className={styles.mainGrid}>
           <div className={styles.column}>
+            <MonthOverview totals={monthlyTotals} loading={!loaded.incomes || !loaded.expenses} />
             <BudgetAlerts statuses={budgetStatuses} />
             <ActionPlan plan={actionPlan} loading={!loaded.debts} />
-            <Summary totals={monthlyTotals} />
           </div>
           <div className={styles.column}>
-            <ItemList title={t('dashboard.recentIncomes')} items={recentIncomes} type="incomes" color="green" path="/ingresos" loading={!loaded.incomes} />
-            <ItemList title={t('dashboard.recentExpenses')} items={recentExpenses} type="expenses" color="red" path="/gastos" loading={!loaded.expenses} />
-            <ItemList title={t('dashboard.upcomingDebts')} items={upcomingDebts} type="debts" color="yellow" isDebt path="/deudas" loading={!loaded.debts} />
+            <ItemList
+              title={t('dashboard.recentMovements')}
+              items={recentMovements}
+              type="movements"
+              loading={!loaded.incomes || !loaded.expenses}
+              actions={(
+                <div className={styles.quickLinks}>
+                  <Link to="/ingresos" className={styles.quickLink}>{t('nav.incomes')}</Link>
+                  <Link to="/gastos" className={styles.quickLink}>{t('nav.expenses')}</Link>
+                </div>
+              )}
+            />
+            <ItemList title={t('dashboard.upcomingDebts')} items={upcomingDebts} type="debts" isDebt path="/deudas" loading={!loaded.debts} />
           </div>
           <div className={styles.chartSection}>
             <EvolutionChart data={evolutionChartData} range={effectiveRange} onRangeChange={handleRangeChange} />

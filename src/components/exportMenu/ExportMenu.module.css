@@ -6,17 +6,17 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    background-color: #374151;
-    color: #e5e7eb;
-    border: 1px solid #4b5563;
-    border-radius: 0.5rem;
+    background-color: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     padding: 0.45rem 0.9rem;
-    font-weight: 600;
+    font-weight: 800;
     cursor: pointer;
 }
 
 .button:hover:not(:disabled) {
-    background-color: #4b5563;
+    background-color: var(--surface-3);
 }
 
 .button:disabled {
@@ -26,10 +26,10 @@
 
 .badge {
     font-size: 0.6rem;
-    font-weight: bold;
-    color: #111827;
-    background-color: #facc15;
-    border-radius: 0.25rem;
+    font-weight: 800;
+    color: var(--on-gold);
+    background-color: var(--gold);
+    border-radius: var(--radius-sm);
     padding: 0.05rem 0.3rem;
 }
 
@@ -37,13 +37,13 @@
     position: absolute;
     right: 0;
     top: calc(100% + 0.35rem);
-    background-color: #111827;
-    border: 1px solid #374151;
-    border-radius: 0.5rem;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     overflow: hidden;
     z-index: 30;
     min-width: 10rem;
-    box-shadow: 0 10px 20px rgb(0 0 0 / 0.4);
+    box-shadow: var(--shadow-strong);
 }
 
 .item {
@@ -52,11 +52,11 @@
     text-align: left;
     background: none;
     border: none;
-    color: #e5e7eb;
+    color: var(--text);
     padding: 0.65rem 1rem;
     cursor: pointer;
 }
 
 .item:hover {
-    background-color: #1f2937;
+    background-color: var(--surface);
 }

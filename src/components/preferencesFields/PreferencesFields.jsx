@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import {
   COUNTRIES, CURRENCIES, SUPPORTED_LANGUAGES, countryName, currencyName, getCountry,
 } from '../../constants/countries.js';
+import { THEMES } from '../../constants/themeColors.js';
 import styles from './PreferencesFields.module.css';
 
 /**
- * Selectores de país, moneda principal e idioma (onboarding y perfil).
+ * Selectores de país, moneda principal, idioma y (si se pasa values.theme) tema.
  * Al cambiar de país se sugiere su moneda, pero se puede elegir otra.
  * @param {{country: string, currency: string, language: string}} values
  * @param {(values) => void} onChange
@@ -46,6 +47,14 @@ export default function PreferencesFields({ values, onChange }) {
           {SUPPORTED_LANGUAGES.map(code => <option key={code} value={code}>{t(`languages.${code}`)}</option>)}
         </select>
       </div>
+      {values.theme !== undefined && (
+        <div>
+          <label className={styles.label} htmlFor="pref-theme">{t('onboarding.theme')}</label>
+          <select id="pref-theme" className={styles.select} value={values.theme} onChange={(e) => onChange({ ...values, theme: e.target.value })}>
+            {THEMES.map(id => <option key={id} value={id}>{t(`themes.${id}`)}</option>)}
+          </select>
+        </div>
+      )}
     </div>
   );
 }

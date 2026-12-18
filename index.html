@@ -3,10 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="description" content="Patrimony: gestor financiero personal para registrar ingresos, gastos, deudas, activos y objetivos de ahorro." />
-    <meta name="theme-color" content="#111827" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="description" content="Moneyito: tu plata, en orden y con buena onda. Registrá ingresos, gastos, deudas y ahorros, con presupuestos y avisos." />
+    <meta name="theme-color" content="#F3F8F4" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Patrimony | Gestor Financiero</title>
+    <title>Moneyito</title>
+    <script>
+      // Pinta el tema correcto (claro/oscuro) antes de que cargue la app, para que no parpadee.
+      // La lógica completa está en src/context/ThemeProvider.jsx.
+      (function () {
+        var pref = 'system';
+        try { pref = localStorage.getItem('moneyito:theme') || 'system'; } catch (e) {}
+        var dark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

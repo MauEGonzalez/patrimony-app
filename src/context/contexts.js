@@ -7,3 +7,4 @@ export const ProfileContext = createContext(null);
 export const PremiumContext = createContext(null);
 export const FinanceDataContext = createContext(null);
 export const DeviceSettingsContext = createContext(null);
+export const ThemeContext = createContext(null);

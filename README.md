@@ -1,4 +1,4 @@
-# Patrimony
+# Moneyito
 
 Gestor financiero personal: ingresos, gastos, gastos recurrentes, deudas, activos, objetivos de ahorro y presupuestos, con un dashboard que resume el mes y un plan de acción para cancelar deudas. En español e inglés, con la moneda de cada país.
 
@@ -73,7 +73,7 @@ Todo texto visible va en `src/i18n/locales/es.json` y `en.json` y se usa con `t(
 
 La misma app web se empaqueta como app nativa con **Capacitor 9** (requiere **Node 24+** y **Android Studio 2026.1.4+**).
 
-- ID de la app: `com.maurogonzalez.patrimony` (no se puede cambiar después de publicar en Google Play).
+- ID de la app: `com.maurogonzalez.moneyito` (no se puede cambiar después de publicar en Google Play).
 - `android/`: proyecto de Android Studio (se versiona). `ios/` se agrega más adelante (se compila en una Mac en la nube).
 - `assets/`: ícono y splash de origen.
 

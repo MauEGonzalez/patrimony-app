@@ -11,7 +11,7 @@ import styles from './AddTransactionForm.module.css';
  * Formulario para ingresos, gastos, deudas y activos.
  * @param {ReturnType<import('../../hooks/useTransactionForm.js').useTransactionForm>} form
  */
-export default function AddTransactionForm({ form, onSubmit, isEditing = false }) {
+export default function AddTransactionForm({ form, onSubmit, isEditing = false, compact = false }) {
   const { t } = useTranslation();
   const { isPremium } = usePremium();
   const { type, values, setField } = form;
@@ -22,8 +22,8 @@ export default function AddTransactionForm({ form, onSubmit, isEditing = false }
     : t(isEditing ? 'form.editMovement' : 'form.addMovement');
 
   return (
-    <div className={styles.card}>
-      <h2 className={styles.title}>{title}</h2>
+    <div className={compact ? styles.compact : styles.card}>
+      {!compact && <h2 className={styles.title}>{title}</h2>}
       <form onSubmit={onSubmit} className={styles.form} noValidate>
         <div>
           <label className={styles.label} htmlFor={`${type}-description`}>{t('common.description')}</label>

@@ -54,7 +54,7 @@ export default function ExportMenu({ type, items, title }) {
     if (items.length === 0) { showInfoAlert(t('export.button'), t('export.nothing')); return; }
     setBusy(true);
     try {
-      const fileName = `Patrimony - ${title} - ${getTodayISO()}`;
+      const fileName = `Moneyito - ${title} - ${getTodayISO()}`;
       const exporter = await import('../../services/exporter.js');
       if (format === 'excel') {
         await exporter.exportToExcel({ fileName, title, columns, items });

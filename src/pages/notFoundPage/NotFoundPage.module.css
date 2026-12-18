@@ -4,26 +4,26 @@
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    background-color: #111827;
-    color: white;
+    background-color: var(--bg);
+    color: var(--text);
     text-align: center;
 }
 .errorCode {
     font-size: 10rem;
-    font-weight: bold;
-    color: #374151;
+    font-weight: 800;
+    color: var(--surface-3);
 }
 .title {
     font-size: 2rem;
     margin-top: -2rem;
-    color: #d1d5db;
+    color: var(--text);
 }
-.text { color: #9ca3af; }
+.text { color: var(--text-muted); }
 .link {
     margin-top: 2rem;
     padding: 0.75rem 1.5rem;
-    background-color: #0ea5e9;
-    color: white;
+    background-color: var(--primary);
+    color: var(--on-primary);
     text-decoration: none;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-sm);
 }

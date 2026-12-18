@@ -111,3 +111,15 @@ export const monthKeyMonthsAgo = (monthsAgo, from = new Date()) => {
 
 /** Prefijo "YYYY-MM" del mes actual. */
 export const currentMonthKey = (from = new Date()) => monthKeyMonthsAgo(0, from);
+
+/**
+ * 'today' o 'yesterday' si la fecha "YYYY-MM-DD" es hoy o ayer (hora local); si no, null.
+ */
+export const relativeDay = (dateString, from = new Date()) => {
+  if (!dateString) return null;
+  const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if (dateString === toISO(from)) return 'today';
+  const yesterday = new Date(from.getFullYear(), from.getMonth(), from.getDate() - 1);
+  if (dateString === toISO(yesterday)) return 'yesterday';
+  return null;
+};

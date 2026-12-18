@@ -13,10 +13,10 @@
 .badge {
     display: inline-block;
     font-size: 0.75rem;
-    font-weight: bold;
+    font-weight: 800;
     letter-spacing: 0.08em;
-    color: #111827;
-    background-color: #facc15;
+    color: var(--on-gold);
+    background-color: var(--gold);
     border-radius: 0.35rem;
     padding: 0.15rem 0.5rem;
 }
@@ -24,12 +24,12 @@
 .title {
     font-size: 2.25rem;
     margin: 0.75rem 0 0.5rem;
-    color: white;
+    color: var(--text);
 }
 
 .subtitle {
     margin: 0;
-    color: #9ca3af;
+    color: var(--text-muted);
     line-height: 1.5;
 }
 
@@ -37,9 +37,9 @@
     list-style: none;
     margin: 0;
     padding: 1.5rem;
-    background-color: #1f2937;
-    border: 1px solid #374151;
-    border-radius: 1rem;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
@@ -48,13 +48,13 @@
 .feature {
     display: flex;
     gap: 0.75rem;
-    color: #e5e7eb;
+    color: var(--text);
     line-height: 1.4;
 }
 
 .check {
-    color: #4ade80;
-    font-weight: bold;
+    color: var(--income);
+    font-weight: 800;
 }
 
 .plans {
@@ -70,48 +70,48 @@
     gap: 0.35rem;
     align-items: flex-start;
     text-align: left;
-    background-color: #1f2937;
-    color: #e5e7eb;
-    border: 2px solid #374151;
-    border-radius: 1rem;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
     padding: 1.25rem;
     cursor: pointer;
 }
 
 .plan.selected {
-    border-color: #38bdf8;
-    background-color: #0c4a6e33;
+    border-color: var(--primary);
+    background-color: var(--primary-soft);
 }
 
 .planName {
-    font-weight: 600;
-    color: #9ca3af;
+    font-weight: 800;
+    color: var(--text-muted);
 }
 
 .planPrice {
     font-size: 1.6rem;
-    font-weight: bold;
+    font-weight: 800;
 }
 
 .planPrice small {
     font-size: 0.9rem;
     font-weight: normal;
-    color: #9ca3af;
+    color: var(--text-muted);
 }
 
 .saving {
     font-size: 0.8rem;
-    font-weight: bold;
-    color: #4ade80;
+    font-weight: 800;
+    color: var(--income);
 }
 
 .cta {
-    background: linear-gradient(90deg, #0284c7, #7c3aed);
-    color: white;
-    font-weight: bold;
+    background-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 800;
     font-size: 1.05rem;
     border: none;
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     padding: 1rem;
     cursor: pointer;
 }
@@ -122,6 +122,12 @@
 
 .already {
     text-align: center;
-    color: #4ade80;
-    font-weight: 600;
+    color: var(--income);
+    font-weight: 800;
+}
+
+.coin {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.5rem;
 }

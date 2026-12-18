@@ -5,6 +5,7 @@ import { useDeviceSettings } from '../../hooks/useDeviceSettings.js';
 import { usePremium } from '../../hooks/usePremium.js';
 import { authenticate } from '../../services/biometrics.js';
 import { logout } from '../../services/session.js';
+import Logo from '../logo/Logo.jsx';
 import styles from './BiometricGate.module.css';
 
 // Si la app estuvo en segundo plano más que esto, se vuelve a pedir la huella.
@@ -63,7 +64,7 @@ export default function BiometricGate({ children }) {
 
   return (
     <div className={styles.lockScreen}>
-      <div className={styles.icon} aria-hidden="true">🔒</div>
+      <div className={styles.icon} aria-hidden="true"><Logo size={96} /></div>
       <h1 className={styles.title}>{t('app.name')}</h1>
       <p className={styles.text}>{t('biometric.locked')}</p>
       <button type="button" className={styles.button} onClick={unlock} disabled={busy}>

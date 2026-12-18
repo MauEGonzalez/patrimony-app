@@ -3,6 +3,8 @@ import { Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Navbar from '../components/navbar/Navbar.jsx';
 import Header from '../components/header/Header.jsx';
+import BottomNav from '../components/bottomNav/BottomNav.jsx';
+import QuickAdd from '../components/quickAdd/QuickAdd.jsx';
 import FinanceDataProvider from '../context/FinanceDataProvider.jsx';
 import { useAutoRecurring } from '../hooks/useAutoRecurring.js';
 import { useDebtReminders } from '../hooks/useDebtReminders.js';
@@ -22,6 +24,8 @@ function BackgroundTasks() {
 export default function MainLayout() {
   const { t } = useTranslation();
   const [isNavOpen, setIsNavOpen] = useState(false);
+  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
+  const closeQuickAdd = useCallback(() => setIsQuickAddOpen(false), []);
 
   return (
     <FinanceDataProvider>
@@ -42,6 +46,8 @@ export default function MainLayout() {
             </Suspense>
           </main>
         </div>
+        <BottomNav onQuickAdd={() => setIsQuickAddOpen(true)} onMore={() => setIsNavOpen(true)} />
+        <QuickAdd isOpen={isQuickAddOpen} onClose={closeQuickAdd} />
       </div>
       </BiometricGate>
     </FinanceDataProvider>

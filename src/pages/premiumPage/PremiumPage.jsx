@@ -4,6 +4,7 @@ import { usePremium } from '../../hooks/usePremium.js';
 import { useProfile } from '../../hooks/useProfile.js';
 import { PREMIUM_PRICES, yearlySavingPercent } from '../../constants/pricing.js';
 import { showInfoAlert } from '../../utils/alerts.js';
+import Logo from '../../components/logo/Logo.jsx';
 import styles from './PremiumPage.module.css';
 
 const FEATURES = [
@@ -25,6 +26,7 @@ export default function PremiumPage() {
   return (
     <div className={styles.page}>
       <div className={styles.hero}>
+        <div className={styles.coin}><Logo size={88} /></div>
         <span className={styles.badge}>{t('premium.badge')}</span>
         <h1 className={styles.title}>{t('premium.title')}</h1>
         <p className={styles.subtitle}>{t('premium.subtitle')}</p>

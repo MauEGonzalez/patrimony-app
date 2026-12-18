@@ -8,34 +8,35 @@
     justify-content: center;
     gap: 1rem;
     padding: 2rem;
-    background-color: #111827;
-    color: white;
+    background-color: var(--bg);
+    color: var(--text);
     text-align: center;
 }
 
 .icon {
-    font-size: 3rem;
+    display: flex;
+    justify-content: center;
 }
 
 .title {
     margin: 0;
-    color: #38bdf8;
+    color: var(--primary-text);
 }
 
 .text {
     margin: 0;
-    color: #9ca3af;
+    color: var(--text-muted);
     max-width: 20rem;
 }
 
 .button {
     margin-top: 1rem;
-    background-color: #0284c7;
-    color: white;
-    font-weight: bold;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-weight: 800;
     font-size: 1rem;
     border: none;
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     padding: 0.9rem 2.5rem;
     cursor: pointer;
 }
@@ -47,7 +48,7 @@
 .link {
     background: none;
     border: none;
-    color: #9ca3af;
+    color: var(--text-muted);
     text-decoration: underline;
     cursor: pointer;
 }

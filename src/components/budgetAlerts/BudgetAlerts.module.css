@@ -1,22 +1,22 @@
 .card {
-    background-color: #1f2937;
+    background-color: var(--surface);
     padding: 1.5rem;
-    border-radius: 1rem;
-    border: 1px solid #374151;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
 }
 
 .titleLink {
-    color: #d1d5db;
+    color: var(--text);
     text-decoration: none;
 }
 
 .titleLink:hover {
-    color: #38bdf8;
+    color: var(--primary-text);
 }
 
 .title {
     font-size: 1.25rem;
-    font-weight: bold;
+    font-weight: 800;
     margin: 0 0 1rem;
 }
 
@@ -32,17 +32,17 @@
 .warning,
 .over {
     padding: 0.6rem 0.9rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-sm);
     border-left: 4px solid;
-    background-color: #374151;
+    background-color: var(--surface-2);
 }
 
 .warning {
-    border-color: #facc15;
-    color: #fde68a;
+    border-color: var(--warning);
+    color: var(--warning);
 }
 
 .over {
-    border-color: #f87171;
-    color: #fecaca;
+    border-color: var(--expense);
+    color: var(--expense);
 }

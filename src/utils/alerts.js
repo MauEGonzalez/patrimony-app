@@ -1,12 +1,13 @@
 import Swal from 'sweetalert2';
 import i18n from '../i18n/index.js';
 
-// Tema oscuro base para todas las alertas
+// Las alertas toman los colores del tema activo (claro u oscuro) desde las variables CSS.
+// Los botones se estilan en index.css (.swal2-confirm / .swal2-cancel).
 const swalTheme = {
-  background: '#1f2937',
-  color: '#d1d5db',
-  confirmButtonColor: '#0ea5e9',
-  cancelButtonColor: '#ef4444',
+  background: 'var(--surface)',
+  color: 'var(--text)',
+  buttonsStyling: false,
+  customClass: { popup: 'mny-popup', confirmButton: 'mny-confirm', cancelButton: 'mny-cancel', actions: 'mny-actions' },
 };
 
 /** Alerta de éxito breve que se cierra sola. */

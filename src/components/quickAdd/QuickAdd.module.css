@@ -1,0 +1,77 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background-color: var(--overlay);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background-color: var(--surface);
+    border-radius: 28px 28px 0 0;
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: var(--shadow-strong);
+}
+
+@media (min-width: 600px) {
+    .overlay { align-items: center; }
+    .sheet { border-radius: 28px; }
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.tabs {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background-color: var(--surface-2);
+}
+
+.tab {
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.tab.selected {
+    background-color: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+.close {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--surface-2);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.tab:focus-visible, .close:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+}

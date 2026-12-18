@@ -32,7 +32,7 @@ export default function GastosPage() {
       acc[category] = (acc[category] || 0) + amount;
       return acc;
     }, {});
-    return Object.entries(totals).map(([key, value]) => ({ name: t(`categories.${key}`, { defaultValue: key }), value }));
+    return Object.entries(totals).map(([key, value]) => ({ key, name: t(`categories.${key}`, { defaultValue: key }), value }));
   }, [filteredExpenses, t]);
 
   const handleSubmit = async (e) => {

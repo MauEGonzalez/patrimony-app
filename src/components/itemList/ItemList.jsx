@@ -2,11 +2,24 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TrashIcon, EditIcon, CheckCircleIcon } from '../icons/Icons.jsx';
-import { getToday } from '../../utils/helpers.js';
+import { getToday, relativeDay } from '../../utils/helpers.js';
 import { useProfile } from '../../hooks/useProfile.js';
+import { CATEGORY_COLORS } from '../../constants/themeColors.js';
+import AppIcon from '../appIcon/AppIcon.jsx';
 import styles from './ItemList.module.css';
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+const SIGN = { incomes: '+ ', expenses: '− ' };
+const AMOUNT_COLOR = { incomes: 'green', expenses: 'red' };
+
+/** Ícono y color de la burbuja de cada fila. */
+const getVisual = (type, item) => {
+    if (type === 'incomes') return { icon: 'income', color: 'var(--income)' };
+    if (type === 'debts') return { icon: 'debts', color: 'var(--gold)' };
+    const category = item.category || 'misc';
+    return { icon: category, color: CATEGORY_COLORS[category] ?? CATEGORY_COLORS.misc };
+};
 
 /**
  * Lista de movimientos/deudas/activos.
@@ -15,6 +28,7 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
  * @param {(item) => void} [onPay] solo deudas
  * @param {React.ReactNode} [actions] botones extra al lado del título (ej. Exportar)
  * @param {boolean} [loading] mientras llegan los datos, no mostrar "no hay nada"
+ * Cada item puede traer `kind` ('incomes' | 'expenses') para mezclar tipos en una misma lista.
  */
 export default function ItemList({ title, items, type, onDelete, onEdit, onPay, color, isDebt = false, isAsset = false, path, actions, loading = false }) {
     const { t } = useTranslation();
@@ -28,6 +42,7 @@ export default function ItemList({ title, items, type, onDelete, onEdit, onPay, 
     }), [items, isDebt, isAsset]);
 
     const today = getToday();
+    const hasActions = Boolean(onEdit || onDelete || onPay);
 
     const getDebtStatusClass = (dueDateString) => {
         if (!isDebt || !dueDateString) return '';
@@ -37,7 +52,7 @@ export default function ItemList({ title, items, type, onDelete, onEdit, onPay, 
         return '';
     };
 
-    const heading = <h2 className={styles.title}>{title}{path && ' →'}</h2>;
+    const heading = <h2 className={styles.title}>{title}{path && <span className={styles.arrow} aria-hidden="true"> →</span>}</h2>;
 
     return (
         <div className={styles.card}>
@@ -50,23 +65,34 @@ export default function ItemList({ title, items, type, onDelete, onEdit, onPay, 
             ) : sortedItems.length > 0 ? (
                 <ul className={styles.list}>
                     {sortedItems.map(item => (
-                        <li key={item.id} className={`${styles.listItem} ${styles[color] ?? ''} ${getDebtStatusClass(item.dueDate)}`}>
+                        <li key={`${item.kind ?? ""}${item.id}`} className={`${styles.listItem} ${hasActions ? styles.withActions : ''} ${getDebtStatusClass(item.dueDate)}`}>
+                            {(() => {
+                                const { icon, color: tint } = getVisual(item.kind ?? type, item);
+                                return (
+                                    <span className={styles.bubble} style={{ '--tint': tint }} aria-hidden="true">
+                                        <AppIcon name={icon} size={20} />
+                                    </span>
+                                );
+                            })()}
                             <div className={styles.info}>
-                                <p className={styles.description}>
-                                    {item.description}
-                                    {(type === 'expenses' || isAsset) && item.category && (
-                                        <span className={styles.category}>{t(`categories.${item.category}`, { defaultValue: item.category })}</span>
+                                <p className={styles.description}>{item.description}</p>
+                                <p className={styles.date}>
+                                    {isDebt && t('list.due', { date: formatDate(item.dueDate) })}
+                                    {!isDebt && !isAsset && (relativeDay(item.date) ? t(`list.${relativeDay(item.date)}`) : formatDate(item.date))}
+                                    {item.kind === 'incomes' && <> · {t('dashboard.incomeLabel')}</>}
+                                    {((item.kind ?? type) === 'expenses' || isAsset) && item.category && (
+                                        <>
+                                            {!isAsset && ' · '}
+                                            <span className={styles.category}>{t(`categories.${item.category}`, { defaultValue: item.category })}</span>
+                                        </>
                                     )}
                                 </p>
-                                {!isAsset && (
-                                    <p className={styles.date}>
-                                        {isDebt ? t('list.due', { date: formatDate(item.dueDate) }) : t('list.date', { date: formatDate(item.date) })}
-                                    </p>
-                                )}
                             </div>
                             <div className={styles.amountWrapper}>
                                 <div className={styles.amountBlock}>
-                                    <span className={styles.amount}>{formatMoney(item.amount)}</span>
+                                    <span className={`${styles.amount} ${styles[AMOUNT_COLOR[item.kind] ?? color] ?? ''}`}>
+                                        {SIGN[item.kind ?? type] ?? ''}{formatMoney(item.amount)}
+                                    </span>
                                     {item.originalCurrency && (
                                         <span className={styles.original}>
                                             {t('list.originalAmount', {

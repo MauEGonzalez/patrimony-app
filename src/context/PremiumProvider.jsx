@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { PremiumContext } from './contexts.js';
 
-const DEV_KEY = 'patrimony:devPremium';
+const DEV_KEY = 'moneyito:devPremium';
 
 // Simular Premium solo en desarrollo (npm run dev) o en builds de prueba para el celular
 // (npm run cap:sync:test, que usa .env.test). NUNCA en lo que se publica.

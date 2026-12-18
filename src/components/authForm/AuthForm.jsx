@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import Logo from '../logo/Logo.jsx';
 import styles from './AuthForm.module.css';
 
 export default function AuthForm({ formType, onSubmit }) {
@@ -23,6 +24,11 @@ export default function AuthForm({ formType, onSubmit }) {
 
   return (
     <div className={styles.card}>
+      <div className={styles.brand}>
+        <Logo size={72} />
+        <span className={styles.brandName}>{t('app.name')}</span>
+        <span className={styles.tagline}>{t('app.tagline')}</span>
+      </div>
       <h1 className={styles.title}>{t(isLogin ? 'auth.loginTitle' : 'auth.registerTitle')}</h1>
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.inputGroup}>
