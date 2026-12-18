@@ -331,11 +331,32 @@
     "passwordWeak": "La nueva contraseña debe tener al menos 6 caracteres.",
     "passwordChanged": "¡Contraseña cambiada!",
     "passwordError": "La contraseña actual es incorrecta o ocurrió un error.",
-    "errorTitle": "Error"
+    "errorTitle": "Error",
+    "mobileTitle": "App móvil",
+    "debtReminders": "Avisos de vencimiento",
+    "debtRemindersHint": "Te avisamos el día anterior y el día que vence cada deuda, a las 9:00.",
+    "debtRemindersOn": "¡Avisos activados!",
+    "notificationsDenied": "Las notificaciones están desactivadas para Patrimony. Activalas desde los ajustes del teléfono.",
+    "biometricLock": "Bloqueo con huella",
+    "biometricLockHint": "Pide tu huella, Face ID o PIN al abrir la app.",
+    "biometricUnavailable": "Tu teléfono no tiene huella, Face ID ni PIN configurado."
   },
   "notFound": {
     "title": "Página no encontrada",
     "text": "La página que buscás no existe.",
     "back": "Volver al Dashboard"
+  },
+  "reminders": {
+    "tomorrowTitle": "Mañana vence una deuda",
+    "tomorrowBody": "{{description}}: {{amount}}",
+    "todayTitle": "Hoy vence una deuda",
+    "todayBody": "{{description}}: {{amount}}. Cuando la pagues, marcala como pagada en Patrimony."
+  },
+  "biometric": {
+    "title": "Desbloquear Patrimony",
+    "reason": "Confirmá que sos vos para ver tus finanzas",
+    "confirm": "Confirmá tu identidad para activar el bloqueo",
+    "locked": "Tus finanzas están protegidas.",
+    "unlock": "Desbloquear"
   }
 }

@@ -13,6 +13,7 @@ Gestor financiero personal: ingresos, gastos, gastos recurrentes, deudas, activo
 - **Recharts** (gráficos), **SweetAlert2** (alertas)
 - **write-excel-file** y **jsPDF** (exportación, se cargan solo al exportar)
 - **CSS Modules** (cada componente en su carpeta con su `.jsx` y su `.module.css`)
+- **Capacitor 9** (apps Android / iOS)
 - **Vitest** (tests)
 
 ## Cómo correrlo
@@ -67,6 +68,23 @@ src/
 ### Traducciones
 
 Todo texto visible va en `src/i18n/locales/es.json` y `en.json` y se usa con `t('clave')`. Los tests verifican que ambos idiomas tengan las mismas claves, que toda clave usada exista y que no queden textos escritos a mano en los componentes.
+
+## App móvil (Android / iOS) con Capacitor
+
+La misma app web se empaqueta como app nativa con **Capacitor 9** (requiere **Node 24+** y **Android Studio 2026.1.4+**).
+
+- ID de la app: `com.maurogonzalez.patrimony` (no se puede cambiar después de publicar en Google Play).
+- `android/`: proyecto de Android Studio (se versiona). `ios/` se agrega más adelante (se compila en una Mac en la nube).
+- `assets/`: ícono y splash de origen.
+
+```bash
+npm run cap:sync   # build de la web + copiarla a la app nativa
+npm run android    # lo mismo y abre Android Studio
+```
+
+En Android Studio: conectar el celular por USB (con "Depuración USB" activada) y tocar ▶ Run.
+
+Funciones solo de la app móvil (Premium): avisos de vencimiento de deudas (notificaciones locales, sin servidor) y bloqueo con huella / Face ID / PIN. Se activan desde **Mi Perfil → App móvil**. Al exportar, en el teléfono se abre el menú de compartir (Drive, WhatsApp, etc.) en vez de descargar.
 
 ## Deploy
 

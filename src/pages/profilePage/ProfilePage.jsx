@@ -6,10 +6,12 @@ import { auth } from '../../firebaseConfig';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useProfile } from '../../hooks/useProfile.js';
 import { usePremium } from '../../hooks/usePremium.js';
+import { useDeviceSettings } from '../../hooks/useDeviceSettings.js';
 import { showSuccessAlert, showErrorAlert, showOperationError } from '../../utils/alerts';
 import { UserCircleIcon } from '../../components/icons/Icons';
 import AvatarSelector from '../../components/avatarSelector/AvatarSelector';
 import PreferencesFields from '../../components/preferencesFields/PreferencesFields.jsx';
+import MobileSettings from '../../components/mobileSettings/MobileSettings.jsx';
 import styles from './ProfilePage.module.css';
 
 export default function ProfilePage() {
@@ -17,6 +19,7 @@ export default function ProfilePage() {
   const { currentUser, refreshUser } = useAuth();
   const { country, currency, language, saveProfile } = useProfile();
   const { canSimulate, devPremium, setDevPremium } = usePremium();
+  const { isNative } = useDeviceSettings();
 
   const [displayName, setDisplayName] = useState(currentUser?.displayName || '');
   const [selectedAvatar, setSelectedAvatar] = useState(currentUser?.photoURL || '');
@@ -136,6 +139,13 @@ export default function ProfilePage() {
             {isSavingPreferences ? t('common.saving') : t('profile.savePreferences')}
           </button>
         </form>
+
+        {isNative && (
+          <>
+            <hr className={styles.divider} />
+            <MobileSettings />
+          </>
+        )}
 
         {canSimulate && (
           <>

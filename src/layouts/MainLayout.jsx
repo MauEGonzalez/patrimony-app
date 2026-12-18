@@ -5,6 +5,8 @@ import Navbar from '../components/navbar/Navbar.jsx';
 import Header from '../components/header/Header.jsx';
 import FinanceDataProvider from '../context/FinanceDataProvider.jsx';
 import { useAutoRecurring } from '../hooks/useAutoRecurring.js';
+import { useDebtReminders } from '../hooks/useDebtReminders.js';
+import BiometricGate from '../components/biometricGate/BiometricGate.jsx';
 import { showSuccessAlert } from '../utils/alerts.js';
 import styles from './MainLayout.module.css';
 
@@ -13,6 +15,7 @@ function BackgroundTasks() {
   const { t } = useTranslation();
   const onLogged = useCallback((count) => showSuccessAlert(t('recurring.autoLogged', { count })), [t]);
   useAutoRecurring(onLogged);
+  useDebtReminders();
   return null;
 }
 
@@ -23,6 +26,7 @@ export default function MainLayout() {
   return (
     <FinanceDataProvider>
       <BackgroundTasks />
+      <BiometricGate>
       <div className={styles.layout}>
         {/* Overlay para cerrar el menú al hacer clic afuera */}
         {isNavOpen && <div className={styles.overlay} onClick={() => setIsNavOpen(false)} />}
@@ -39,6 +43,7 @@ export default function MainLayout() {
           </main>
         </div>
       </div>
+      </BiometricGate>
     </FinanceDataProvider>
   );
 }

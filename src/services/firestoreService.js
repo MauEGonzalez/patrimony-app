@@ -70,13 +70,14 @@ export const payDebt = (userId, debtId, expense) => {
  * Registra los gastos pendientes de una plantilla recurrente automática y adelanta su próxima fecha.
  * Usa una transacción: si la app está abierta en dos dispositivos a la vez, el segundo ve la
  * fecha ya actualizada y no duplica los gastos.
- * @returns {Promise<number>} cantidad de gastos creados.
+ * @returns {Promise<number|null>} cantidad de gastos creados, o null si la plantilla todavía no llegó
+ *   al servidor (recién creada): en ese caso hay que reintentar en unos segundos.
  */
 export const logDueRecurringExpenses = (userId, templateId, todayISO) =>
   runTransaction(db, async (tx) => {
     const ref = userDoc(userId, COLLECTIONS.recurringExpenses, templateId);
     const snap = await tx.get(ref);
-    if (!snap.exists()) return 0;
+    if (!snap.exists()) return null;
     const template = snap.data();
     if (!template.autoLog || !template.nextDate) return 0;
 

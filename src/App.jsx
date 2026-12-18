@@ -4,6 +4,8 @@ import AuthProvider from './context/AuthContext.jsx';
 import ProtectedRoute from './components/protectedRoute/ProtectedRoute.jsx';
 import ProfileProvider from './context/ProfileProvider.jsx';
 import PremiumProvider from './context/PremiumProvider.jsx';
+import DeviceSettingsProvider from './context/DeviceSettingsProvider.jsx';
+import NativeShell from './components/nativeShell/NativeShell.jsx';
 import MainLayout from './layouts/MainLayout.jsx';
 
 // Carga diferida: cada página (y librerías pesadas como Recharts) se descarga
@@ -31,6 +33,8 @@ export default function App() {
     <AuthProvider>
       <ProfileProvider>
       <PremiumProvider>
+      <DeviceSettingsProvider>
+      <NativeShell />
       <Suspense fallback={fullScreenFallback}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -53,6 +57,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
+      </DeviceSettingsProvider>
       </PremiumProvider>
       </ProfileProvider>
     </AuthProvider>

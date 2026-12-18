@@ -1,0 +1,23 @@
+{
+  "appId": "com.maurogonzalez.patrimony",
+  "appName": "Patrimony",
+  "webDir": "dist",
+  "backgroundColor": "#111827",
+  "android": {
+    "backgroundColor": "#111827"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "native"
+    },
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#111827",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "iconColor": "#0EA5E9"
+    }
+  }
+}

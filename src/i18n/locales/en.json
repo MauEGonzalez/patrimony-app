@@ -331,11 +331,32 @@
     "passwordWeak": "The new password must be at least 6 characters long.",
     "passwordChanged": "Password changed!",
     "passwordError": "The current password is wrong or something went wrong.",
-    "errorTitle": "Error"
+    "errorTitle": "Error",
+    "mobileTitle": "Mobile app",
+    "debtReminders": "Due-date reminders",
+    "debtRemindersHint": "We'll remind you the day before and the day each debt is due, at 9:00 AM.",
+    "debtRemindersOn": "Reminders turned on!",
+    "notificationsDenied": "Notifications are turned off for Patrimony. Turn them on in your phone settings.",
+    "biometricLock": "Fingerprint lock",
+    "biometricLockHint": "Ask for your fingerprint, Face ID or PIN when opening the app.",
+    "biometricUnavailable": "Your phone doesn't have a fingerprint, Face ID or PIN set up."
   },
   "notFound": {
     "title": "Page not found",
     "text": "The page you're looking for doesn't exist.",
     "back": "Back to Dashboard"
+  },
+  "reminders": {
+    "tomorrowTitle": "A debt is due tomorrow",
+    "tomorrowBody": "{{description}}: {{amount}}",
+    "todayTitle": "A debt is due today",
+    "todayBody": "{{description}}: {{amount}}. Once you pay it, mark it as paid in Patrimony."
+  },
+  "biometric": {
+    "title": "Unlock Patrimony",
+    "reason": "Confirm it's you to see your finances",
+    "confirm": "Confirm your identity to turn on the lock",
+    "locked": "Your finances are protected.",
+    "unlock": "Unlock"
   }
 }

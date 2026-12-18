@@ -5,7 +5,45 @@
  * @typedef {{ header: string, value: (item: object) => (string|number), type?: 'number'|'string' }} Column
  */
 
+import { isNativeApp } from '../platform/native.js';
+
 const safeName = (name) => name.replace(/[^\p{L}\p{N}_-]+/gu, '_');
+
+const blobToBase64 = (blob) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result).split(',')[1]);
+  reader.onerror = reject;
+  reader.readAsDataURL(blob);
+});
+
+/**
+ * En la web, el navegador descarga el archivo. En la app móvil no existe "Descargas":
+ * se guarda en la caché de la app y se abre el menú de compartir del teléfono
+ * (guardar en Drive, mandar por WhatsApp, abrir con Excel, etc.).
+ */
+const deliverFile = async (blob, fileName, title) => {
+  if (!isNativeApp()) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    return;
+  }
+  const [{ Filesystem, Directory }, { Share }] = await Promise.all([
+    import('@capacitor/filesystem'),
+    import('@capacitor/share'),
+  ]);
+  const { uri } = await Filesystem.writeFile({
+    path: fileName,
+    data: await blobToBase64(blob),
+    directory: Directory.Cache,
+  });
+  await Share.share({ title, files: [uri] });
+};
 
 /**
  * @param {object} options
@@ -24,10 +62,11 @@ export const exportToExcel = async ({ fileName, title, columns, items }) => {
       : { type: String, value: value == null ? '' : String(value) };
   }));
   // write-excel-file v4 devuelve un objeto con toFile()/toBlob() en vez de recibir fileName.
-  await writeXlsxFile([header, ...rows], {
+  const blob = await writeXlsxFile([header, ...rows], {
     sheet: title.slice(0, 31), // Excel no acepta nombres de hoja de más de 31 caracteres
     columns: columns.map(col => ({ width: col.type === 'number' ? 16 : 28 })),
-  }).toFile(`${safeName(fileName)}.xlsx`);
+  }).toBlob();
+  await deliverFile(blob, `${safeName(fileName)}.xlsx`, title);
 };
 
 /**
@@ -72,5 +111,5 @@ export const exportToPdf = async ({ fileName, title, subtitle, columns, items, f
     ),
   });
 
-  pdf.save(`${safeName(fileName)}.pdf`);
+  await deliverFile(pdf.output('blob'), `${safeName(fileName)}.pdf`, title);
 };
