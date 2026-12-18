@@ -1,3 +1,10 @@
+plugins {
+    // Si falta la versión de Java que pide algún módulo (los plugins de Capacitor 9 piden Java 21),
+    // Gradle la descarga sola. Sin esto, en Android Studio con otro Java el sync falla con
+    // "Cannot find a Java installation on your machine matching languageVersion=21".
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 include ':app'
 
 apply from: 'capacitor.settings.gradle'
