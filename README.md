@@ -35,9 +35,23 @@ npm run build    # build de producción en /dist
 | Gastos recurrentes (registro manual) | Presupuestos por categoría con alertas |
 | Dashboard y gráficos (últimos 6 meses) | Exportar a Excel y PDF |
 | Moneda e idioma según el país | Historial completo en los gráficos |
-| | Avisos de vencimiento y bloqueo con huella (app móvil, próximamente) |
+| | Avisos de vencimiento y bloqueo con huella (app móvil) |
 
-El estado Premium **no** se guarda en Firestore (cada usuario puede editar sus propios documentos). La fuente de verdad va a ser RevenueCat; hasta conectarlo, en producción nadie es Premium y en desarrollo se puede simular desde el perfil. Ver `src/context/PremiumProvider.jsx`.
+El estado Premium **no** se guarda en Firestore (cada usuario puede editar sus propios documentos). La fuente de verdad es **RevenueCat**, que valida las compras con Google Play. En desarrollo (`npm run dev`) y en builds de prueba (`npm run cap:sync:test`) se puede simular desde el perfil. Ver `src/context/PremiumProvider.jsx` y `src/services/purchases.js`.
+
+### Cobros con RevenueCat
+
+- Entitlement: `premium`. Offering actual con dos paquetes: mensual (`$rc_monthly`) y anual (`$rc_annual`).
+- Producto en Google Play: suscripción `moneyito_premium` con los planes base `monthly` (1 mes) y `yearly` (1 año).
+- La clave **pública** de la app de Android en RevenueCat (`goog_...`) va en `.env` como `VITE_REVENUECAT_ANDROID_KEY` (ver `.env.example`). Sin clave, la app funciona igual y Premium muestra los precios de referencia.
+- Las compras se asocian al `uid` de Firebase, así la suscripción sigue al usuario si cambia de teléfono ("Restaurar compra" en la página Premium).
+- En la web todavía no se vende: el botón explica que se compra desde la app de Android.
+
+## Privacidad, términos y borrado de cuenta
+
+Páginas públicas (sin iniciar sesión), en español e inglés: `/privacidad` (`/privacy`), `/terminos` (`/terms`) y `/eliminar-cuenta` (`/delete-account`). Los textos están en `src/legal/legalContent.js`; si cambia lo que la app hace con los datos, hay que actualizarlos junto con la fecha.
+
+**Mi Perfil → Eliminar mi cuenta** pide la contraseña y borra todas las colecciones del usuario, su perfil y su usuario de Firebase Authentication, y limpia los datos del dispositivo (`deleteAccount` en `src/services/session.js`).
 
 ## Estructura
 

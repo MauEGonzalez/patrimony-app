@@ -1,6 +1,6 @@
 import {
   collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, writeBatch, increment,
-  runTransaction, serverTimestamp,
+  runTransaction, serverTimestamp, getDocsFromServer,
 } from 'firebase/firestore';
 import { db } from '../firebaseConfig.js';
 import { computeDueOccurrences } from '../utils/recurrence.js';
@@ -96,3 +96,28 @@ export const logDueRecurringExpenses = (userId, templateId, todayISO) =>
     tx.update(ref, { nextDate });
     return dates.length;
   });
+
+// ---------- Borrado de cuenta ----------
+
+const BATCH_LIMIT = 400; // Firestore acepta hasta 500 operaciones por lote
+
+/**
+ * Borra TODOS los datos del usuario: cada colección y el perfil.
+ * Lee del servidor (no de la copia local) para no dejar nada sin borrar;
+ * por eso necesita conexión.
+ * @returns {Promise<number>} cantidad de documentos borrados (sin contar el perfil).
+ */
+export const deleteAllUserData = async (userId) => {
+  let deleted = 0;
+  for (const name of Object.values(COLLECTIONS)) {
+    const snap = await getDocsFromServer(userCollection(userId, name));
+    for (let i = 0; i < snap.docs.length; i += BATCH_LIMIT) {
+      const batch = writeBatch(db);
+      snap.docs.slice(i, i + BATCH_LIMIT).forEach(d => batch.delete(d.ref));
+      await batch.commit();
+    }
+    deleted += snap.size;
+  }
+  await deleteDoc(profileDoc(userId));
+  return deleted;
+};

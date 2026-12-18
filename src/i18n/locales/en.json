@@ -315,13 +315,27 @@
     "perYear": "/year",
     "yearlySaving": "Save {{percent}}%",
     "subscribe": "Subscribe",
-    "comingSoon": "Subscriptions are coming very soon with the mobile app. Thanks for your patience!",
     "alreadyPremium": "You're Premium! Thanks for supporting Moneyito.",
     "lockedTitle": "Premium feature",
     "lockedText": "{{feature}} is part of Moneyito Premium.",
     "seePlans": "See plans",
     "devToggle": "Simulate Premium (development only)",
-    "active": "Active ✓"
+    "active": "Active ✓",
+    "webOnlyApp": "For now, Premium is purchased from the Moneyito Android app. Get it on Google Play and subscribe there with the same account.",
+    "welcome": "Welcome to Premium! 🎉",
+    "purchaseErrorTitle": "Couldn’t complete it",
+    "purchaseError": "The purchase couldn’t be completed. You were not charged; please try again later.",
+    "restore": "Already paid? Restore purchase",
+    "restoreTitle": "Restore purchase",
+    "restored": "Done! Your Premium is back.",
+    "nothingToRestore": "We couldn’t find an active subscription on this store account.",
+    "restoreError": "We couldn’t reach the store. Check your connection and try again.",
+    "manage": "Manage or cancel subscription",
+    "loadingPlans": "Loading plans...",
+    "plansError": "We couldn’t load the plans. Check your connection and try again later.",
+    "choosePlan": "Choose your plan",
+    "processing": "Processing...",
+    "legal": "The subscription renews automatically at the end of each period. You can cancel anytime from Google Play."
   },
   "profile": {
     "title": "My Profile",
@@ -363,7 +377,19 @@
     "biometricLockHint": "Ask for your fingerprint, Face ID or PIN when opening the app.",
     "biometricUnavailable": "Your phone doesn't have a fingerprint, Face ID or PIN set up.",
     "testNotification": "Send test reminder (testing only)",
-    "testNotificationSent": "It'll arrive in 10 seconds. You can close the app."
+    "testNotificationSent": "It'll arrive in 10 seconds. You can close the app.",
+    "deleteTitle": "Delete account",
+    "deleteDescription": "Your account and all your data — entries, debts, assets, goals and budgets — will be erased forever. This can’t be undone.",
+    "deleteButton": "Delete my account",
+    "deleting": "Deleting...",
+    "deleteConfirmTitle": "Delete your account?",
+    "deleteWarning": "You will lose all your data and it can’t be recovered. To confirm, enter your password.",
+    "deleteSubscriptionNote": "Note: this does not cancel your Premium subscription; cancel it in Google Play so you aren’t charged again.",
+    "deleteConfirmButton": "Delete forever",
+    "deleteWrongPassword": "Incorrect password. Nothing was deleted.",
+    "deleteTooMany": "Too many attempts. Wait a few minutes and try again. Nothing was deleted.",
+    "deleteError": "The account couldn’t be deleted. Check your connection and try again.",
+    "deletedNotice": "Your account and all your data have been deleted. Thanks for using Moneyito!"
   },
   "notFound": {
     "title": "Page not found",
@@ -389,5 +415,13 @@
     "system": "Match system",
     "light": "Light",
     "dark": "Dark"
+  },
+  "legal": {
+    "privacyTitle": "Privacy policy",
+    "termsTitle": "Terms and conditions",
+    "updated": "Last updated: {{date}}",
+    "back": "Back",
+    "acceptOnRegister": "By creating an account you accept the <terms>Terms and conditions</terms> and the <privacy>Privacy policy</privacy>.",
+    "deletionTitle": "How to delete your Moneyito account"
   }
 }

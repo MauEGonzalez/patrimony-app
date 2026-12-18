@@ -315,13 +315,27 @@
     "perYear": "/año",
     "yearlySaving": "Ahorrás {{percent}}%",
     "subscribe": "Suscribirme",
-    "comingSoon": "Las suscripciones llegan muy pronto con la app móvil. ¡Gracias por tu paciencia!",
     "alreadyPremium": "¡Ya sos Premium! Gracias por apoyar Moneyito.",
     "lockedTitle": "Función Premium",
     "lockedText": "{{feature}} es parte de Moneyito Premium.",
     "seePlans": "Ver planes",
     "devToggle": "Simular Premium (solo en desarrollo)",
-    "active": "Activo ✓"
+    "active": "Activo ✓",
+    "webOnlyApp": "Por ahora Premium se compra desde la app de Moneyito para Android. Descargala desde Google Play y suscribite desde ahí con tu misma cuenta.",
+    "welcome": "¡Bienvenido a Premium! 🎉",
+    "purchaseErrorTitle": "No se pudo completar",
+    "purchaseError": "La compra no se pudo completar. No se te cobró nada; probá de nuevo en un rato.",
+    "restore": "Ya pagué: restaurar compra",
+    "restoreTitle": "Restaurar compra",
+    "restored": "¡Listo! Recuperamos tu Premium.",
+    "nothingToRestore": "No encontramos una suscripción activa en esta cuenta de la tienda.",
+    "restoreError": "No pudimos consultar la tienda. Revisá tu conexión y probá de nuevo.",
+    "manage": "Gestionar o cancelar suscripción",
+    "loadingPlans": "Cargando planes...",
+    "plansError": "No pudimos cargar los planes. Revisá tu conexión y volvé a entrar en un rato.",
+    "choosePlan": "Elegí tu plan",
+    "processing": "Procesando...",
+    "legal": "La suscripción se renueva sola al final de cada período. Podés cancelarla cuando quieras desde Google Play."
   },
   "profile": {
     "title": "Mi Perfil",
@@ -363,7 +377,19 @@
     "biometricLockHint": "Pide tu huella, Face ID o PIN al abrir la app.",
     "biometricUnavailable": "Tu teléfono no tiene huella, Face ID ni PIN configurado.",
     "testNotification": "Enviar aviso de prueba (solo en pruebas)",
-    "testNotificationSent": "Te va a llegar en 10 segundos. Podés cerrar la app."
+    "testNotificationSent": "Te va a llegar en 10 segundos. Podés cerrar la app.",
+    "deleteTitle": "Eliminar cuenta",
+    "deleteDescription": "Se borran para siempre tu cuenta y todos tus datos: movimientos, deudas, activos, objetivos y presupuestos. No se puede deshacer.",
+    "deleteButton": "Eliminar mi cuenta",
+    "deleting": "Eliminando...",
+    "deleteConfirmTitle": "¿Eliminar tu cuenta?",
+    "deleteWarning": "Vas a perder todos tus datos y no se pueden recuperar. Para confirmar, escribí tu contraseña.",
+    "deleteSubscriptionNote": "Ojo: esto no cancela tu suscripción Premium; cancelala desde Google Play para que no se te siga cobrando.",
+    "deleteConfirmButton": "Eliminar para siempre",
+    "deleteWrongPassword": "La contraseña no es correcta. No se borró nada.",
+    "deleteTooMany": "Demasiados intentos. Esperá unos minutos y probá de nuevo. No se borró nada.",
+    "deleteError": "No se pudo eliminar la cuenta. Revisá tu conexión y probá de nuevo.",
+    "deletedNotice": "Tu cuenta y todos tus datos se eliminaron. ¡Gracias por haber usado Moneyito!"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -389,5 +415,13 @@
     "system": "Como el sistema",
     "light": "Claro",
     "dark": "Oscuro"
+  },
+  "legal": {
+    "privacyTitle": "Política de privacidad",
+    "termsTitle": "Términos y condiciones",
+    "updated": "Última actualización: {{date}}",
+    "back": "Volver",
+    "acceptOnRegister": "Al crear tu cuenta aceptás los <terms>Términos y condiciones</terms> y la <privacy>Política de privacidad</privacy>.",
+    "deletionTitle": "Cómo eliminar tu cuenta de Moneyito"
   }
 }

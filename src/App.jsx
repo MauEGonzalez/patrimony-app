@@ -23,6 +23,7 @@ const RegisterPage = lazy(() => import('./pages/registerPage/RegisterPage.jsx'))
 const ProfilePage = lazy(() => import('./pages/profilePage/ProfilePage.jsx'));
 const BudgetsPage = lazy(() => import('./pages/budgetsPage/BudgetsPage.jsx'));
 const PremiumPage = lazy(() => import('./pages/premiumPage/PremiumPage.jsx'));
+const LegalPage = lazy(() => import('./pages/legalPage/LegalPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/notFoundPage/NotFoundPage.jsx'));
 
 const fullScreenFallback = (
@@ -41,6 +42,12 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/privacidad" element={<LegalPage kind="privacy" />} />
+          <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+          <Route path="/terminos" element={<LegalPage kind="terms" />} />
+          <Route path="/terms" element={<LegalPage kind="terms" />} />
+          <Route path="/eliminar-cuenta" element={<LegalPage kind="deletion" />} />
+          <Route path="/delete-account" element={<LegalPage kind="deletion" />} />
           <Route
             path="/"
             element={<ProtectedRoute><MainLayout /></ProtectedRoute>}

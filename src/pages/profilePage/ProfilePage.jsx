@@ -8,7 +8,9 @@ import { useProfile } from '../../hooks/useProfile.js';
 import { usePremium } from '../../hooks/usePremium.js';
 import { useDeviceSettings } from '../../hooks/useDeviceSettings.js';
 import { useTheme } from '../../hooks/useTheme.js';
-import { showSuccessAlert, showErrorAlert, showOperationError } from '../../utils/alerts';
+import { Link } from 'react-router-dom';
+import { showSuccessAlert, showErrorAlert, showOperationError, showPasswordPrompt } from '../../utils/alerts';
+import { deleteAccount } from '../../services/session.js';
 import { UserCircleIcon } from '../../components/icons/Icons';
 import AvatarSelector from '../../components/avatarSelector/AvatarSelector';
 import PreferencesFields from '../../components/preferencesFields/PreferencesFields.jsx';
@@ -19,7 +21,7 @@ export default function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { currentUser, refreshUser } = useAuth();
   const { country, currency, language, saveProfile } = useProfile();
-  const { canSimulate, devPremium, setDevPremium } = usePremium();
+  const { canSimulate, devPremium, setDevPremium, isPremium, storeAvailable } = usePremium();
   const { isNative } = useDeviceSettings();
 
   const [displayName, setDisplayName] = useState(currentUser?.displayName || '');
@@ -106,6 +108,32 @@ export default function ProfilePage() {
     }
   };
 
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    const text = isPremium && storeAvailable
+      ? `${t('profile.deleteWarning')} ${t('profile.deleteSubscriptionNote')}`
+      : t('profile.deleteWarning');
+    const password = await showPasswordPrompt({
+      title: t('profile.deleteConfirmTitle'),
+      text,
+      confirmButtonText: t('profile.deleteConfirmButton'),
+    });
+    if (!password) return;
+    setIsDeleting(true);
+    try {
+      await deleteAccount(password);
+    } catch (error) {
+      console.error('Delete account error:', error);
+      const code = error?.code ?? '';
+      const key = code === 'auth/invalid-credential' || code === 'auth/wrong-password'
+        ? 'profile.deleteWrongPassword'
+        : code === 'auth/too-many-requests' ? 'profile.deleteTooMany' : 'profile.deleteError';
+      showErrorAlert(t('profile.errorTitle'), t(key));
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>{t('profile.title')}</h1>
@@ -175,6 +203,22 @@ export default function ProfilePage() {
             {isChangingPassword ? t('profile.changingPassword') : t('profile.changePassword')}
           </button>
         </form>
+
+        <hr className={styles.divider} />
+
+        <section className={styles.dangerZone} aria-labelledby="delete-account-title">
+          <h2 id="delete-account-title" className={styles.passwordTitle}>{t('profile.deleteTitle')}</h2>
+          <p className={styles.dangerText}>{t('profile.deleteDescription')}</p>
+          <button type="button" className={styles.dangerButton} onClick={handleDeleteAccount} disabled={isDeleting}>
+            {isDeleting ? t('profile.deleting') : t('profile.deleteButton')}
+          </button>
+        </section>
+
+        <p className={styles.legalLinks}>
+          <Link to="/privacidad">{t('legal.privacyTitle')}</Link>
+          {' · '}
+          <Link to="/terminos">{t('legal.termsTitle')}</Link>
+        </p>
       </div>
     </div>
   );

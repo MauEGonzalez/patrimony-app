@@ -109,7 +109,7 @@ h1, h2, h3, h4, p, ul, ol, figure {
   box-shadow: var(--shadow-strong);
 }
 .mny-actions { gap: 0.75rem; }
-.mny-confirm, .mny-cancel {
+.mny-confirm, .mny-cancel, .mny-danger {
   border: none;
   border-radius: 999px;
   padding: 0.75rem 1.4rem;
@@ -121,6 +121,10 @@ h1, h2, h3, h4, p, ul, ol, figure {
 .mny-confirm { background: var(--primary); color: var(--on-primary); }
 .mny-confirm:hover { background: var(--primary-hover); }
 .mny-cancel { background: var(--surface-2); color: var(--text); }
+.mny-danger { background: var(--expense); color: var(--on-primary); }
+.mny-danger:hover { filter: brightness(1.08); }
+.mny-danger:focus-visible { outline: none; box-shadow: var(--focus); }
+.swal2-input { font-size: 1rem; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); }
 .mny-cancel:hover { background: var(--surface-3); }
 .mny-confirm:focus-visible, .mny-cancel:focus-visible { outline: none; box-shadow: var(--focus); }
 

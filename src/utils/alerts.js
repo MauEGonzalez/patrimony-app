@@ -52,3 +52,26 @@ export const showOperationError = (error, text = i18n.t('alerts.operationErrorTe
   console.error(error);
   showErrorAlert(i18n.t('alerts.operationErrorTitle'), text);
 };
+
+/**
+ * Pide la contraseña para confirmar una acción delicada.
+ * @returns {Promise<string|null>} la contraseña, o null si canceló.
+ */
+export const showPasswordPrompt = async ({ title, text, confirmButtonText }) => {
+  const result = await Swal.fire({
+    ...swalTheme,
+    customClass: { ...swalTheme.customClass, confirmButton: 'mny-danger' },
+    title,
+    text,
+    icon: 'warning',
+    input: 'password',
+    inputLabel: i18n.t('profile.currentPassword'),
+    inputAttributes: { autocomplete: 'current-password', 'aria-label': i18n.t('profile.currentPassword') },
+    showCancelButton: true,
+    confirmButtonText,
+    cancelButtonText: i18n.t('alerts.cancelButton'),
+    reverseButtons: true,
+    inputValidator: (value) => (value ? undefined : i18n.t('profile.passwordEmpty')),
+  });
+  return result.isConfirmed ? result.value : null;
+};
