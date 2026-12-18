@@ -1,7 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import styles from './FilterBar.module.css';
 
-export default function FilterBar({ filters, setFilters }) {
+export default function FilterBar({ filters, setFilters, showDates = true }) {
+  const { t } = useTranslation();
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFilters(prevFilters => ({
@@ -21,7 +23,7 @@ export default function FilterBar({ filters, setFilters }) {
   return (
     <div className={styles.bar}>
       <div className={styles.inputGroup}>
-        <label htmlFor="searchTerm" className={styles.label}>Buscar por descripción</label>
+        <label htmlFor="searchTerm" className={styles.label}>{t('filters.search')}</label>
         <input
           type="text"
           id="searchTerm"
@@ -29,11 +31,13 @@ export default function FilterBar({ filters, setFilters }) {
           className={styles.input}
           value={filters.searchTerm}
           onChange={handleInputChange}
-          placeholder="Ej: Alquiler, Sueldo..."
+          placeholder={t('filters.searchPlaceholder')}
         />
       </div>
+      {showDates && (
+        <>
       <div className={styles.inputGroup}>
-        <label htmlFor="startDate" className={styles.label}>Desde</label>
+        <label htmlFor="startDate" className={styles.label}>{t('filters.from')}</label>
         <input
           type="date"
           id="startDate"
@@ -44,7 +48,7 @@ export default function FilterBar({ filters, setFilters }) {
         />
       </div>
       <div className={styles.inputGroup}>
-        <label htmlFor="endDate" className={styles.label}>Hasta</label>
+        <label htmlFor="endDate" className={styles.label}>{t('filters.to')}</label>
         <input
           type="date"
           id="endDate"
@@ -54,7 +58,9 @@ export default function FilterBar({ filters, setFilters }) {
           onChange={handleInputChange}
         />
       </div>
-      <button onClick={clearFilters} className={styles.button}>Limpiar</button>
+        </>
+      )}
+      <button type="button" onClick={clearFilters} className={styles.button}>{t('common.clear')}</button>
     </div>
   );
 }

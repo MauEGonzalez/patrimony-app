@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
-import { signOut } from 'firebase/auth';
-import { auth } from '../../firebaseConfig';
+import { logout } from '../../services/session.js';
 import { MenuIcon, UserCircleIcon } from '../icons/Icons';
+import { useTranslation } from 'react-i18next';
 import styles from './Header.module.css';
 
 export default function Header({ onMenuClick }) {
+  const { t } = useTranslation();
   const { currentUser, loading } = useAuth();
-  const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -27,34 +27,34 @@ export default function Header({ onMenuClick }) {
   }, [dropdownOpen]);
 
   const handleLogout = async () => {
+    setDropdownOpen(false);
     try {
-      await signOut(auth);
-      navigate('/login');
+      await logout();
     } catch (error) {
-      console.error("Logout error:", error);
+      console.error('Logout error:', error);
     }
   };
 
   return (
     <header className={styles.header}>
       <div className={styles.leftSection}>
-        <button onClick={onMenuClick} className={styles.menuButton}>
+        <button type="button" onClick={onMenuClick} className={styles.menuButton} aria-label={t('nav.openMenu')}>
           <MenuIcon />
         </button>
       </div>
       <Link to="/" className={styles.logoLink}>
         <div className={styles.logoContainer}>
-          <h1 className={styles.logoTitle}>Patrimony</h1>
-          <p className={styles.logoSubtitle}>Tu planificador financiero personal</p>
+          <h1 className={styles.logoTitle}>{t('app.name')}</h1>
+          <p className={styles.logoSubtitle}>{t('app.tagline')}</p>
         </div>
       </Link>
       <div className={styles.userMenu} ref={dropdownRef}>
         {/* No renderizamos el menú hasta que la carga de auth haya terminado */}
         {!loading && (
           <>
-            <button onClick={() => setDropdownOpen(!dropdownOpen)} className={styles.userButton}>
+            <button type="button" onClick={() => setDropdownOpen(!dropdownOpen)} className={styles.userButton} aria-label={t('nav.userMenu')} aria-expanded={dropdownOpen}>
               {currentUser?.photoURL ? (
-                <img src={currentUser.photoURL} alt="Perfil" className={styles.avatar} />
+                <img src={currentUser.photoURL} alt={t('nav.profile')} className={styles.avatar} />
               ) : (
                 <UserCircleIcon />
               )}
@@ -64,23 +64,23 @@ export default function Header({ onMenuClick }) {
                 {currentUser ? (
                   <>
                     <div className={styles.dropdownHeader}>
-                      <p>Conectado como</p>
+                      <p>{t('nav.loggedInAs')}</p>
                       <strong>{currentUser.email}</strong>
                     </div>
                     <Link to="/perfil" className={styles.dropdownItem} onClick={() => setDropdownOpen(false)}>
-                      Mi Perfil
+                      {t('nav.profile')}
                     </Link>
-                    <button onClick={handleLogout} className={`${styles.dropdownItem} ${styles.logoutButton}`}>
-                      Cerrar Sesión
+                    <button type="button" onClick={handleLogout} className={`${styles.dropdownItem} ${styles.logoutButton}`}>
+                      {t('nav.logout')}
                     </button>
                   </>
                 ) : (
                   <>
                     <Link to="/login" className={styles.dropdownItem} onClick={() => setDropdownOpen(false)}>
-                      Iniciar Sesión
+                      {t('nav.login')}
                     </Link>
                     <Link to="/register" className={styles.dropdownItem} onClick={() => setDropdownOpen(false)}>
-                      Crear Cuenta
+                      {t('nav.register')}
                     </Link>
                   </>
                 )}

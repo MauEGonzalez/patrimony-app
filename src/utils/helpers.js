@@ -10,11 +10,23 @@ export const formatCurrency = (amount, currency = 'ARS', locale = 'es-AR') => {
   return currencyFormatters.get(key).format(amount ?? 0);
 };
 
-export const formatDate = (dateString) => {
-  if (!dateString) return 'N/A';
-  const date = new Date(dateString + 'T00:00:00');
-  return date.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const dateFormatters = new Map();
+
+/** Formatea una fecha "YYYY-MM-DD" según el idioma/país del usuario (ej. "es-AR" → 17/12/2026). */
+export const formatDate = (dateString, locale = 'es-AR') => {
+  if (!dateString) return '—';
+  if (!dateFormatters.has(locale)) {
+    dateFormatters.set(locale, new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }));
+  }
+  return dateFormatters.get(locale).format(new Date(dateString + 'T00:00:00'));
 };
+
+/** Número abreviado para ejes de gráficos (ej. 1,2 M). */
+export const formatCompact = (value, locale = 'es-AR') =>
+  new Intl.NumberFormat(locale, { notation: 'compact' }).format(value);
+
+/** Redondea a 2 decimales evitando errores de coma flotante (0.1 + 0.2). */
+export const round2 = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 
 /**
  * Devuelve la fecha de hoy a las 00:00 en hora local.
@@ -69,3 +81,33 @@ export const filterItems = (items, { searchTerm = '', startDate = '', endDate = 
     return true;
   });
 };
+
+/**
+ * Campos de monto a guardar en Firestore.
+ * Si el movimiento se cargó en otra moneda, `amount` queda SIEMPRE convertido a la moneda principal
+ * del usuario (así totales y gráficos funcionan igual) y se guarda el original para mostrarlo.
+ * @returns {object|null} null si la cotización no es válida.
+ */
+export const buildAmountFields = ({ amount, currency, rate, rateVariant }, baseCurrency) => {
+  if (!currency || currency === baseCurrency) {
+    return { amount, originalAmount: null, originalCurrency: null, exchangeRate: null, rateVariant: null };
+  }
+  const exchangeRate = parseAmount(rate);
+  if (!exchangeRate) return null;
+  return {
+    amount: round2(amount * exchangeRate),
+    originalAmount: amount,
+    originalCurrency: currency,
+    exchangeRate,
+    rateVariant: rateVariant || null,
+  };
+};
+
+/** Fecha de hoy menos N meses, como prefijo "YYYY-MM" (para filtrar historial). */
+export const monthKeyMonthsAgo = (monthsAgo, from = new Date()) => {
+  const date = new Date(from.getFullYear(), from.getMonth() - monthsAgo, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+};
+
+/** Prefijo "YYYY-MM" del mes actual. */
+export const currentMonthKey = (from = new Date()) => monthKeyMonthsAgo(0, from);

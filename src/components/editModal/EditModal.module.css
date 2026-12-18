@@ -15,3 +15,7 @@
     width: 90%;
     max-width: 500px;
 }
+.modal {
+    max-height: 90vh;
+    overflow-y: auto;
+}

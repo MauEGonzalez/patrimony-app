@@ -1,7 +1,9 @@
 import {
-  collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, writeBatch, increment,
+  collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, writeBatch, increment,
+  runTransaction, serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '../firebaseConfig.js';
+import { computeDueOccurrences } from '../utils/recurrence.js';
 
 // Nombres de las colecciones de cada usuario: users/{uid}/{colección}
 export const COLLECTIONS = {
@@ -11,10 +13,23 @@ export const COLLECTIONS = {
   assets: 'assets',
   savingsGoals: 'savingsGoals',
   recurringExpenses: 'recurringExpenses',
+  budgets: 'budgets',
 };
 
 const userCollection = (userId, name) => collection(db, 'users', userId, name);
 const userDoc = (userId, name, id) => doc(db, 'users', userId, name, id);
+const profileDoc = (userId) => doc(db, 'users', userId);
+
+// ---------- Perfil (users/{uid}): país, moneda, idioma ----------
+
+/** Escucha el perfil. onData recibe null si todavía no existe (usuario sin configurar). */
+export const subscribeToProfile = (userId, onData, onError) =>
+  onSnapshot(profileDoc(userId), (snap) => onData(snap.exists() ? snap.data() : null), onError);
+
+export const saveProfile = (userId, data) =>
+  setDoc(profileDoc(userId), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+
+// ---------- Colecciones ----------
 
 /**
  * Escucha en tiempo real una colección del usuario.
@@ -33,6 +48,9 @@ export const updateItem = (userId, name, id, data) => updateDoc(userDoc(userId, 
 
 export const deleteItem = (userId, name, id) => deleteDoc(userDoc(userId, name, id));
 
+/** Crea o reemplaza un documento con un id elegido (ej. un presupuesto por categoría). */
+export const setItem = (userId, name, id, data) => setDoc(userDoc(userId, name, id), data);
+
 /** Suma (o resta, con un número negativo) de forma atómica a un campo numérico. */
 export const incrementField = (userId, name, id, field, amount) =>
   updateItem(userId, name, id, { [field]: increment(amount) });
@@ -47,3 +65,33 @@ export const payDebt = (userId, debtId, expense) => {
   batch.delete(userDoc(userId, COLLECTIONS.debts, debtId));
   return batch.commit();
 };
+
+/**
+ * Registra los gastos pendientes de una plantilla recurrente automática y adelanta su próxima fecha.
+ * Usa una transacción: si la app está abierta en dos dispositivos a la vez, el segundo ve la
+ * fecha ya actualizada y no duplica los gastos.
+ * @returns {Promise<number>} cantidad de gastos creados.
+ */
+export const logDueRecurringExpenses = (userId, templateId, todayISO) =>
+  runTransaction(db, async (tx) => {
+    const ref = userDoc(userId, COLLECTIONS.recurringExpenses, templateId);
+    const snap = await tx.get(ref);
+    if (!snap.exists()) return 0;
+    const template = snap.data();
+    if (!template.autoLog || !template.nextDate) return 0;
+
+    const { dates, nextDate } = computeDueOccurrences(template, todayISO);
+    if (dates.length === 0) return 0;
+
+    dates.forEach(date => {
+      tx.set(doc(userCollection(userId, COLLECTIONS.expenses)), {
+        description: template.description,
+        amount: template.amount,
+        category: template.category,
+        date,
+        recurringId: templateId,
+      });
+    });
+    tx.update(ref, { nextDate });
+    return dates.length;
+  });

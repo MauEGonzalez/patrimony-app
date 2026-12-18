@@ -1,65 +1,46 @@
-import React, { useState, useEffect } from 'react';
-import { updateItem } from '../../services/firestoreService.js';
-import { showSuccessAlert, showErrorAlert, showOperationError } from '../../utils/alerts.js';
-import { parseAmount } from '../../utils/helpers.js';
+import React, { useEffect } from 'react';
+import { useProfile } from '../../hooks/useProfile.js';
+import { useTransactionForm } from '../../hooks/useTransactionForm.js';
+import { useCollectionActions } from '../../hooks/useCollectionActions.js';
 import AddTransactionForm from '../addTransactionForm/AddTransactionForm.jsx';
 import styles from './EditModal.module.css';
 
-export default function EditModal({ isOpen, onClose, item, type, userId }) {
-  // --- LOS HOOKS SE DECLARAN SIEMPRE PRIMERO ---
-  const [description, setDescription] = useState('');
-  const [amount, setAmount] = useState('');
-  const [date, setDate] = useState('');
-  const [dueDate, setDueDate] = useState('');
-  const [category, setCategory] = useState('Varios');
+// Colección de Firestore → tipo de formulario
+const FORM_TYPES = { incomes: 'income', expenses: 'expense', debts: 'debt', assets: 'asset' };
 
-  // Actualizar el estado interno si el item a editar cambia
-  useEffect(() => {
-    if (item) {
-      setDescription(item.description || '');
-      setAmount(item.amount || '');
-      setDate(item.date || '');
-      setDueDate(item.dueDate || '');
-      setCategory(item.category || 'Varios');
-    }
-  }, [item]);
+function EditForm({ item, type, onClose }) {
+  const { currency } = useProfile();
+  const form = useTransactionForm(FORM_TYPES[type], currency, item);
+  const { submitForm } = useCollectionActions(type);
 
-  // --- LA CONDICIÓN DE SALIDA VA DESPUÉS DE LOS HOOKS ---
-  if (!isOpen || !item) return null;
-
-  const handleUpdate = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const parsedAmount = parseAmount(amount);
-    if (!description.trim() || !parsedAmount) {
-      showErrorAlert('Error', 'Ingresá una descripción y un monto mayor a cero.');
-      return;
-    }
-
-    const updatedData = { description: description.trim(), amount: parsedAmount };
-
-    if (type === 'incomes' || type === 'expenses') updatedData.date = date;
-    if (type === 'expenses' || type === 'assets') updatedData.category = category;
-    if (type === 'debts') updatedData.dueDate = dueDate;
-
-    try {
-      await updateItem(userId, type, item.id, updatedData);
-      showSuccessAlert('¡Actualizado!');
-      onClose();
-    } catch (error) {
-      showOperationError(error);
-    }
+    if (await submitForm(form, { itemId: item.id })) onClose();
   };
-  
-  const formProps = {
-    formData: { formType: type.slice(0, -1), description, amount, date, dueDate, category },
-    handleFormChange: { setDescription, setAmount, setDate, setDueDate, setCategory },
-    handleFormSubmit: handleUpdate
-  };
+
+  return <AddTransactionForm form={form} onSubmit={handleSubmit} isEditing />;
+}
+
+/**
+ * Modal de edición. Se cierra con Escape o tocando afuera.
+ * @param {object|null} item movimiento a editar (null = cerrado)
+ * @param {'incomes'|'expenses'|'debts'|'assets'} type colección
+ */
+export default function EditModal({ item, type, onClose }) {
+  useEffect(() => {
+    if (!item) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [item, onClose]);
+
+  if (!item) return null;
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <AddTransactionForm {...formProps} />
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+        {/* key: al abrir otro ítem, el formulario arranca de cero con sus datos */}
+        <EditForm key={item.id} item={item} type={type} onClose={onClose} />
       </div>
     </div>
   );

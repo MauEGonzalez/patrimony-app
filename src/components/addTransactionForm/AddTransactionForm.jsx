@@ -1,77 +1,86 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PlusCircleIcon } from '../icons/Icons.jsx';
+import { ASSET_CATEGORIES, EXPENSE_CATEGORIES } from '../../constants/categories.js';
+import { usePremium } from '../../hooks/usePremium.js';
+import CurrencyFields from '../currencyFields/CurrencyFields.jsx';
+import PremiumLock from '../premiumLock/PremiumLock.jsx';
 import styles from './AddTransactionForm.module.css';
 
-const expenseCategories = ["Comida", "Servicios", "Transporte", "Vivienda", "Salud", "Ocio", "Educación", "Ropa", "Varios"];
-const assetCategories = ["Vehículo", "Propiedad", "Herramientas", "Inversiones", "Otro"];
+/**
+ * Formulario para ingresos, gastos, deudas y activos.
+ * @param {ReturnType<import('../../hooks/useTransactionForm.js').useTransactionForm>} form
+ */
+export default function AddTransactionForm({ form, onSubmit, isEditing = false }) {
+  const { t } = useTranslation();
+  const { isPremium } = usePremium();
+  const { type, values, setField } = form;
+  const isAsset = type === 'asset';
 
-export default function AddTransactionForm({ formData, handleFormChange, handleFormSubmit }) {
-  const { formType, description, amount, date, dueDate, category } = formData;
-  const { setFormType, setDescription, setAmount, setDate, setDueDate, setCategory } = handleFormChange;
-
-  const isAssetForm = formType === 'asset';
+  const title = isAsset
+    ? t(isEditing ? 'form.editAsset' : 'form.addAsset')
+    : t(isEditing ? 'form.editMovement' : 'form.addMovement');
 
   return (
     <div className={styles.card}>
-      <h2 className={styles.title}>{isAssetForm ? 'Añadir Activo' : 'Añadir Movimiento'}</h2>
-      <form onSubmit={handleFormSubmit} className={styles.form}>
-        {/* El selector de tipo solo se muestra si el padre permite cambiarlo.
-            Cada página (Ingresos, Gastos, Deudas) guarda en una sola colección,
-            así que ahí no tiene sentido cambiar el tipo. */}
-        {!isAssetForm && setFormType && (
-            <div>
-              <label className={styles.label}>Tipo</label>
-              <select value={formType} onChange={(e) => setFormType(e.target.value)} className={styles.select}>
-                <option value="income">Ingreso</option>
-                <option value="expense">Gasto</option>
-                <option value="debt">Deuda</option>
-              </select>
-            </div>
-        )}
+      <h2 className={styles.title}>{title}</h2>
+      <form onSubmit={onSubmit} className={styles.form} noValidate>
         <div>
-          <label className={styles.label}>Descripción</label>
-          <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={isAssetForm ? "Ej: Coche, Casa..." : "Ej: Sueldo, Alquiler..."} className={styles.input}/>
+          <label className={styles.label} htmlFor={`${type}-description`}>{t('common.description')}</label>
+          <input
+            id={`${type}-description`}
+            type="text"
+            value={values.description}
+            onChange={(e) => setField('description', e.target.value)}
+            placeholder={t(isAsset ? 'form.assetDescriptionPlaceholder' : 'form.descriptionPlaceholder')}
+            className={styles.input}
+          />
         </div>
         <div>
-          <label className={styles.label}>{isAssetForm ? 'Valor Estimado' : 'Monto'}</label>
-          <input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="10000" className={styles.input}/>
+          <label className={styles.label} htmlFor={`${type}-amount`}>{t(isAsset ? 'form.estimatedValue' : 'common.amount')}</label>
+          <input
+            id={`${type}-amount`}
+            type="number"
+            inputMode="decimal"
+            min="0.01"
+            step="0.01"
+            value={values.amount}
+            onChange={(e) => setField('amount', e.target.value)}
+            placeholder="10000"
+            className={styles.input}
+          />
         </div>
-        
-        {formType === 'expense' && (
+
+        {isPremium ? <CurrencyFields form={form} /> : <PremiumLock variant="inline" feature={t('form.otherCurrencyPremium')} />}
+
+        {(type === 'expense' || isAsset) && (
           <div>
-            <label className={styles.label}>Categoría</label>
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className={styles.select}>
-              {expenseCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+            <label className={styles.label} htmlFor={`${type}-category`}>{t(isAsset ? 'form.assetCategory' : 'common.category')}</label>
+            <select id={`${type}-category`} value={values.category} onChange={(e) => setField('category', e.target.value)} className={styles.select}>
+              {(isAsset ? ASSET_CATEGORIES : EXPENSE_CATEGORIES).map(cat => (
+                <option key={cat} value={cat}>{t(`categories.${cat}`)}</option>
+              ))}
             </select>
           </div>
         )}
-        
-        {isAssetForm && (
-            <div>
-              <label className={styles.label}>Categoría del Activo</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value)} className={styles.select}>
-                {assetCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
-              </select>
-            </div>
-        )}
 
-        {formType === 'debt' && (
+        {type === 'debt' && (
           <div>
-            <label className={styles.label}>Fecha de Vencimiento</label>
-            <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={styles.input} />
+            <label className={styles.label} htmlFor="debt-dueDate">{t('form.dueDate')}</label>
+            <input id="debt-dueDate" type="date" value={values.dueDate} onChange={(e) => setField('dueDate', e.target.value)} className={styles.input} />
           </div>
         )}
 
-        {(formType === 'income' || formType === 'expense') && (
-            <div>
-                <label className={styles.label}>Fecha</label>
-                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={styles.input} />
-            </div>
+        {(type === 'income' || type === 'expense') && (
+          <div>
+            <label className={styles.label} htmlFor={`${type}-date`}>{t('common.date')}</label>
+            <input id={`${type}-date`} type="date" value={values.date} onChange={(e) => setField('date', e.target.value)} className={styles.input} />
+          </div>
         )}
 
         <button type="submit" className={styles.button}>
-            <PlusCircleIcon />
-            {isAssetForm ? 'Añadir Activo' : 'Añadir'}
+          {!isEditing && <PlusCircleIcon />}
+          {isEditing ? t('common.save') : t('common.add')}
         </button>
       </form>
     </div>

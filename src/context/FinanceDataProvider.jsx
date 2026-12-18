@@ -2,8 +2,20 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../hooks/useAuth.js';
 import { COLLECTIONS, subscribeToCollection } from '../services/firestoreService.js';
 import { FinanceDataContext } from './contexts.js';
+import { normalizeKey } from '../constants/categories.js';
 
 const COLLECTION_NAMES = Object.values(COLLECTIONS);
+// Los datos de la versión anterior guardaban categorías y frecuencias como texto en español;
+// acá las pasamos a claves ("Comida" → "food") para que el resto de la app trabaje con un solo formato.
+const normalizeItem = (item) => {
+  if (!item.category && !item.frequency) return item;
+  return {
+    ...item,
+    ...(item.category && { category: normalizeKey(item.category) }),
+    ...(item.frequency && { frequency: normalizeKey(item.frequency) }),
+  };
+};
+
 const emptyData = () => Object.fromEntries(COLLECTION_NAMES.map(name => [name, []]));
 
 /**
@@ -31,7 +43,7 @@ export default function FinanceDataProvider({ children }) {
         userId,
         name,
         (items) => {
-          setData(prev => ({ ...prev, [name]: items }));
+          setData(prev => ({ ...prev, [name]: items.map(normalizeItem) }));
           setLoaded(prev => (prev[name] ? prev : { ...prev, [name]: true }));
         },
         (err) => {

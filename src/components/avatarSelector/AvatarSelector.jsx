@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import styles from './AvatarSelector.module.css';
 import { ChevronDownIcon, ChevronUpIcon } from '../icons/Icons';
 
@@ -20,11 +21,12 @@ const avatarCategories = [
 }));
 
 export default function AvatarSelector({ selectedAvatar, onSelectAvatar }) {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
     <div className={styles.selectorContainer}>
-      <p className={styles.label}>Elige un avatar</p>
+      <p className={styles.label}>{t('profile.chooseAvatar')}</p>
       
       <div className={`${styles.categoriesContainer} ${isExpanded ? styles.expanded : ''}`}>
         {avatarCategories.map(category => (
@@ -32,13 +34,14 @@ export default function AvatarSelector({ selectedAvatar, onSelectAvatar }) {
             <h4 className={styles.categoryTitle}>{category.name.replace('-', ' ')}</h4>
             <div className={styles.avatarGrid}>
               {category.urls.map(url => (
-                <div 
+                <button
+                  type="button"
                   key={url}
                   className={`${styles.avatarOption} ${selectedAvatar === url ? styles.selected : ''}`}
                   onClick={() => onSelectAvatar(url)}
                 >
-                  <img src={url} alt={`Avatar estilo ${category.name}`} className={styles.avatarImage} />
-                </div>
+                  <img src={url} alt={t('profile.avatarAlt', { style: category.name })} className={styles.avatarImage} />
+                </button>
               ))}
             </div>
           </div>
@@ -53,12 +56,12 @@ export default function AvatarSelector({ selectedAvatar, onSelectAvatar }) {
         {isExpanded ? (
           <>
             <ChevronUpIcon />
-            Mostrar menos
+            {t('common.showLess')}
           </>
         ) : (
           <>
             <ChevronDownIcon />
-            Mostrar más
+            {t('common.showMore')}
           </>
         )}
       </button>

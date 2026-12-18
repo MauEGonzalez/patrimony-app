@@ -102,3 +102,26 @@
     text-align: center;
     padding: 1rem 0;
 }
+.header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.info {
+    min-width: 0;
+}
+
+.amountBlock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.original {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    white-space: nowrap;
+}

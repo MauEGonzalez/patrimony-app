@@ -40,3 +40,10 @@
     color: #9ca3af; /* text-gray-400 */
     margin-top: 0.25rem;
 }
+.overdue {
+    color: #f87171;
+}
+
+.dueToday {
+    color: #facc15;
+}

@@ -1,0 +1,43 @@
+import { useEffect, useRef } from 'react';
+import { useAuth } from './useAuth.js';
+import { usePremium } from './usePremium.js';
+import { useFinanceData } from './useFinanceData.js';
+import { logDueRecurringExpenses } from '../services/firestoreService.js';
+import { getTodayISO } from '../utils/helpers.js';
+
+/**
+ * (Premium) Registra solos los gastos recurrentes automáticos cuya fecha ya llegó.
+ * Corre al abrir la app y cada vez que cambian las plantillas.
+ * @param {(count: number) => void} onLogged se llama con la cantidad de gastos creados.
+ */
+export const useAutoRecurring = (onLogged) => {
+  const { currentUser } = useAuth();
+  const { isPremium } = usePremium();
+  const { recurringExpenses, loaded } = useFinanceData();
+  const inFlight = useRef(new Set());
+  const onLoggedRef = useRef(onLogged);
+
+  useEffect(() => { onLoggedRef.current = onLogged; }, [onLogged]);
+
+  useEffect(() => {
+    const userId = currentUser?.uid;
+    if (!userId || !isPremium || !loaded.recurringExpenses) return;
+
+    const today = getTodayISO();
+    const due = recurringExpenses.filter(r => r.autoLog && r.nextDate && r.nextDate <= today);
+
+    due.forEach(async (template) => {
+      // Evita lanzar dos veces la misma plantilla mientras la primera escritura está en curso.
+      const key = `${template.id}:${template.nextDate}`;
+      if (inFlight.current.has(key)) return;
+      inFlight.current.add(key);
+      try {
+        const count = await logDueRecurringExpenses(userId, template.id, today);
+        if (count > 0) onLoggedRef.current?.(count);
+      } catch (error) {
+        console.error('No se pudieron registrar los gastos recurrentes:', error);
+        inFlight.current.delete(key); // permitir reintentar más tarde
+      }
+    });
+  }, [currentUser?.uid, isPremium, loaded.recurringExpenses, recurringExpenses]);
+};

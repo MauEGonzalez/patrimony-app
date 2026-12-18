@@ -3,16 +3,33 @@
     padding: 1.5rem;
     border-radius: 1rem;
     border: 1px solid #374151;
-    /* Damos una altura mínima para que el gráfico se vea bien */
-    min-height: 400px; 
+    /* Altura mínima para que el gráfico se vea bien */
+    min-height: 400px;
     display: flex;
     flex-direction: column;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
 }
 
 .title {
     font-size: 1.25rem;
     font-weight: bold;
     color: #d1d5db;
-    margin-bottom: 2rem;
+    margin: 0;
     text-align: left;
+}
+
+.rangeSelect {
+    background-color: #374151;
+    color: #e5e7eb;
+    border: 1px solid #4b5563;
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.75rem;
 }

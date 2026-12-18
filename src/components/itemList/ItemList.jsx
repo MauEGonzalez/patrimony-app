@@ -1,12 +1,25 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { TrashIcon, EditIcon, CheckCircleIcon } from '../icons/Icons.jsx';
-import { formatDate, formatCurrency, getToday } from '../../utils/helpers.js';
+import { getToday } from '../../utils/helpers.js';
+import { useProfile } from '../../hooks/useProfile.js';
 import styles from './ItemList.module.css';
 
-export default function ItemList({ title, items, type, onDelete, onEdit, onPay, color, isDebt = false, isAsset = false, path }) {
-    // Deudas: la que vence antes primero. Activos: el de mayor valor primero.
-    // Ingresos y gastos: el más reciente primero.
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+/**
+ * Lista de movimientos/deudas/activos.
+ * @param {(item) => void} [onEdit]
+ * @param {(id: string) => void} [onDelete]
+ * @param {(item) => void} [onPay] solo deudas
+ * @param {React.ReactNode} [actions] botones extra al lado del título (ej. Exportar)
+ * @param {boolean} [loading] mientras llegan los datos, no mostrar "no hay nada"
+ */
+export default function ItemList({ title, items, type, onDelete, onEdit, onPay, color, isDebt = false, isAsset = false, path, actions, loading = false }) {
+    const { t } = useTranslation();
+    const { formatMoney, formatDate, formatNumber } = useProfile();
+
     // Las fechas son texto "YYYY-MM-DD", así que localeCompare las ordena cronológicamente.
     const sortedItems = useMemo(() => [...items].sort((a, b) => {
         if (isDebt) return (a.dueDate || '').localeCompare(b.dueDate || '');
@@ -17,69 +30,73 @@ export default function ItemList({ title, items, type, onDelete, onEdit, onPay, 
     const today = getToday();
 
     const getDebtStatusClass = (dueDateString) => {
-        if (!isDebt) return '';
-
-        const dueDate = new Date(dueDateString + 'T00:00:00');
-        const daysUntilDue = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
-
-        if (daysUntilDue < 0) {
-            return styles.overdue; // Vencida
-        }
-        if (daysUntilDue <= 7) {
-            return styles.dueSoon; // Próxima a vencer
-        }
+        if (!isDebt || !dueDateString) return '';
+        const daysUntilDue = Math.round((new Date(dueDateString + 'T00:00:00') - today) / MS_PER_DAY);
+        if (daysUntilDue < 0) return styles.overdue;
+        if (daysUntilDue <= 7) return styles.dueSoon;
         return '';
     };
 
-    const TitleComponent = path ? (
-        <Link to={path} className={styles.titleLink}>
-            <h2 className={styles.title}>{title} &rarr;</h2>
-        </Link>
-    ) : (
-        <h2 className={styles.title}>{title}</h2>
-    );
-    
+    const heading = <h2 className={styles.title}>{title}{path && ' →'}</h2>;
+
     return (
         <div className={styles.card}>
-            {TitleComponent}
-            {sortedItems.length > 0 ? (
+            <div className={styles.header}>
+                {path ? <Link to={path} className={styles.titleLink}>{heading}</Link> : heading}
+                {actions}
+            </div>
+            {loading && sortedItems.length === 0 ? (
+                <p className={styles.emptyText} role="status">{t('app.pageLoading')}</p>
+            ) : sortedItems.length > 0 ? (
                 <ul className={styles.list}>
                     {sortedItems.map(item => (
-                        <li key={item.id} className={`${styles.listItem} ${styles[color]} ${getDebtStatusClass(item.dueDate)}`}>
-                            <div>
+                        <li key={item.id} className={`${styles.listItem} ${styles[color] ?? ''} ${getDebtStatusClass(item.dueDate)}`}>
+                            <div className={styles.info}>
                                 <p className={styles.description}>
                                     {item.description}
-                                    {(type === 'expenses' || isAsset) && <span className={styles.category}>{item.category}</span>}
+                                    {(type === 'expenses' || isAsset) && item.category && (
+                                        <span className={styles.category}>{t(`categories.${item.category}`, { defaultValue: item.category })}</span>
+                                    )}
                                 </p>
                                 {!isAsset && (
                                     <p className={styles.date}>
-                                        {isDebt ? `Vence: ${formatDate(item.dueDate)}` : `Fecha: ${formatDate(item.date)}`}
+                                        {isDebt ? t('list.due', { date: formatDate(item.dueDate) }) : t('list.date', { date: formatDate(item.date) })}
                                     </p>
                                 )}
                             </div>
                             <div className={styles.amountWrapper}>
-                               <span className={styles.amount}>{formatCurrency(item.amount)}</span>
-                               {isDebt && onPay && (
-                                  <button onClick={() => onPay(item)} className={`${styles.actionButton} ${styles.payButton}`} title="Marcar como Pagada">
-                                      <CheckCircleIcon />
-                                  </button>
-                               )}
-                               {onEdit && (
-                                <button onClick={() => onEdit(item, type)} className={`${styles.actionButton} ${styles.editButton}`} title="Editar">
-                                   <EditIcon/>
-                                </button>
-                               )}
-                               {onDelete && (
-                                <button onClick={() => onDelete(type, item.id)} className={`${styles.actionButton} ${styles.deleteButton}`} title="Eliminar">
-                                   <TrashIcon/>
-                                </button>
-                               )}
+                                <div className={styles.amountBlock}>
+                                    <span className={styles.amount}>{formatMoney(item.amount)}</span>
+                                    {item.originalCurrency && (
+                                        <span className={styles.original}>
+                                            {t('list.originalAmount', {
+                                                amount: formatMoney(item.originalAmount, item.originalCurrency),
+                                                rate: formatNumber(item.exchangeRate),
+                                            })}
+                                        </span>
+                                    )}
+                                </div>
+                                {isDebt && onPay && (
+                                    <button type="button" onClick={() => onPay(item)} className={`${styles.actionButton} ${styles.payButton}`} title={t('list.pay')} aria-label={t('list.pay')}>
+                                        <CheckCircleIcon />
+                                    </button>
+                                )}
+                                {onEdit && (
+                                    <button type="button" onClick={() => onEdit(item)} className={`${styles.actionButton} ${styles.editButton}`} title={t('common.edit')} aria-label={t('common.edit')}>
+                                        <EditIcon />
+                                    </button>
+                                )}
+                                {onDelete && (
+                                    <button type="button" onClick={() => onDelete(item.id)} className={`${styles.actionButton} ${styles.deleteButton}`} title={t('common.delete')} aria-label={t('common.delete')}>
+                                        <TrashIcon />
+                                    </button>
+                                )}
                             </div>
                         </li>
                     ))}
                 </ul>
             ) : (
-                <p className={styles.emptyText}>No hay {title.toLowerCase()} registrados.</p>
+                <p className={styles.emptyText}>{t('list.empty')}</p>
             )}
         </div>
     );

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../firebaseConfig';
 import { AuthContext } from './contexts.js';
+import FullScreenLoader from '../components/fullScreenLoader/FullScreenLoader.jsx';
 
 export default function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
@@ -32,11 +33,7 @@ export default function AuthProvider({ children }) {
   );
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#111827', color: 'white' }}>
-        <h2>Cargando Patrimony...</h2>
-      </div>
-    );
+    return <FullScreenLoader />;
   }
 
   return (

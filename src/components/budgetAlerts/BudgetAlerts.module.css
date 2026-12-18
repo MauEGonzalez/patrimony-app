@@ -1,0 +1,48 @@
+.card {
+    background-color: #1f2937;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid #374151;
+}
+
+.titleLink {
+    color: #d1d5db;
+    text-decoration: none;
+}
+
+.titleLink:hover {
+    color: #38bdf8;
+}
+
+.title {
+    font-size: 1.25rem;
+    font-weight: bold;
+    margin: 0 0 1rem;
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.warning,
+.over {
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.5rem;
+    border-left: 4px solid;
+    background-color: #374151;
+}
+
+.warning {
+    border-color: #facc15;
+    color: #fde68a;
+}
+
+.over {
+    border-color: #f87171;
+    color: #fecaca;
+}

@@ -2,6 +2,8 @@ import React, { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import AuthProvider from './context/AuthContext.jsx';
 import ProtectedRoute from './components/protectedRoute/ProtectedRoute.jsx';
+import ProfileProvider from './context/ProfileProvider.jsx';
+import PremiumProvider from './context/PremiumProvider.jsx';
 import MainLayout from './layouts/MainLayout.jsx';
 
 // Carga diferida: cada página (y librerías pesadas como Recharts) se descarga
@@ -16,6 +18,8 @@ const GastosRecurrentesPage = lazy(() => import('./pages/gastosRecurrentesPage/G
 const LoginPage = lazy(() => import('./pages/loginPage/LoginPage.jsx'));
 const RegisterPage = lazy(() => import('./pages/registerPage/RegisterPage.jsx'));
 const ProfilePage = lazy(() => import('./pages/profilePage/ProfilePage.jsx'));
+const BudgetsPage = lazy(() => import('./pages/budgetsPage/BudgetsPage.jsx'));
+const PremiumPage = lazy(() => import('./pages/premiumPage/PremiumPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/notFoundPage/NotFoundPage.jsx'));
 
 const fullScreenFallback = (
@@ -25,6 +29,8 @@ const fullScreenFallback = (
 export default function App() {
   return (
     <AuthProvider>
+      <ProfileProvider>
+      <PremiumProvider>
       <Suspense fallback={fullScreenFallback}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -40,11 +46,15 @@ export default function App() {
             <Route path="deudas" element={<DeudasPage />} />
             <Route path="activos" element={<ActivosPage />} />
             <Route path="ahorros" element={<AhorrosPage />} />
+            <Route path="presupuestos" element={<BudgetsPage />} />
+            <Route path="premium" element={<PremiumPage />} />
             <Route path="perfil" element={<ProfilePage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
+      </PremiumProvider>
+      </ProfileProvider>
     </AuthProvider>
   );
 }

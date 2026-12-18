@@ -84,3 +84,8 @@
     background-color: #4b5563;
     color: white;
 }
+button.avatarOption {
+    padding: 0;
+    font: inherit;
+    background: none;
+}

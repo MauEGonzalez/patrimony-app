@@ -1,57 +1,67 @@
 import React from 'react';
-import { useAuth } from '../../hooks/useAuth.js';
+import { useTranslation } from 'react-i18next';
 import { useFinanceData } from '../../hooks/useFinanceData.js';
-import { COLLECTIONS, addItem, deleteItem } from '../../services/firestoreService.js';
-import { showSuccessAlert, showErrorAlert, showConfirmDialog, showOperationError } from '../../utils/alerts.js';
+import { usePremium } from '../../hooks/usePremium.js';
+import { useCollectionActions } from '../../hooks/useCollectionActions.js';
+import { COLLECTIONS, addItem } from '../../services/firestoreService.js';
+import { showSuccessAlert, showErrorAlert, showOperationError } from '../../utils/alerts.js';
 import { getTodayISO, parseAmount } from '../../utils/helpers.js';
-import styles from './GastosRecurrentesPage.module.css';
 import AddRecurringExpenseForm from '../../components/addRecurringExpenseForm/AddRecurringExpenseForm.jsx';
 import RecurringExpenseCard from '../../components/recurringExpenseCard/RecurringExpenseCard.jsx';
+import styles from './GastosRecurrentesPage.module.css';
 
 export default function GastosRecurrentesPage() {
-  const { currentUser } = useAuth();
-  const userId = currentUser?.uid;
-  const { recurringExpenses } = useFinanceData();
+  const { t } = useTranslation();
+  const { recurringExpenses, loaded } = useFinanceData();
+  const { isPremium } = usePremium();
+  const { userId, confirmDelete } = useCollectionActions(COLLECTIONS.recurringExpenses);
 
-  const handleAddRecurring = async (expenseData) => {
-    const parsedAmount = parseAmount(expenseData.amount);
-    if (!expenseData.description.trim() || !parsedAmount) {
-      showErrorAlert('Faltan datos', 'Ingresá una descripción y un monto mayor a cero.');
-      return;
+  const handleAddRecurring = async ({ description, amount, category, frequency, autoLog, firstDate }) => {
+    const parsedAmount = parseAmount(amount);
+    if (!description.trim() || !parsedAmount) {
+      showErrorAlert(t('form.missingDataTitle'), t('form.missingDescriptionAmount'));
+      return false;
+    }
+    const isAuto = isPremium && autoLog;
+    if (isAuto && !firstDate) {
+      showErrorAlert(t('form.missingDataTitle'), t('recurring.missingFirstDate'));
+      return false;
     }
     try {
       await addItem(userId, COLLECTIONS.recurringExpenses, {
-        ...expenseData,
-        description: expenseData.description.trim(),
+        description: description.trim(),
         amount: parsedAmount,
+        category,
+        frequency,
+        autoLog: isAuto,
+        // nextDate: próxima fecha a registrar. anchorDay: día original, para que los mensuales no se "corran"
+        nextDate: isAuto ? firstDate : null,
+        anchorDay: isAuto ? Number(firstDate.slice(8, 10)) : null,
         createdAt: new Date(),
       });
-      showSuccessAlert('¡Plantilla de gasto creada!');
+      showSuccessAlert(t('recurring.created'));
+      return true;
     } catch (error) {
       showOperationError(error);
+      return false;
     }
   };
 
-  const handleDeleteRecurring = async (id) => {
-    const result = await showConfirmDialog('¿Eliminar plantilla?', 'Esto no afectará los gastos que ya hayas registrado.');
-    if (!result.isConfirmed) return;
-    try {
-      await deleteItem(userId, COLLECTIONS.recurringExpenses, id);
-      showSuccessAlert('Plantilla eliminada.');
-    } catch (error) {
-      showOperationError(error);
-    }
-  };
+  const handleDeleteRecurring = (id) => confirmDelete(id, {
+    title: t('recurring.deleteTitle'),
+    text: t('recurring.deleteText'),
+    successKey: 'recurring.deleted',
+  });
 
-  const handleLogExpense = async (recurringExpense) => {
+  const handleLogExpense = async (template) => {
     try {
       await addItem(userId, COLLECTIONS.expenses, {
-        description: recurringExpense.description,
-        amount: recurringExpense.amount,
-        category: recurringExpense.category,
-        date: getTodayISO(), // Gasto registrado hoy (fecha local)
+        description: template.description,
+        amount: template.amount,
+        category: template.category,
+        date: getTodayISO(),
       });
-      showSuccessAlert('¡Gasto registrado con éxito!');
+      showSuccessAlert(t('recurring.logged'));
     } catch (error) {
       showOperationError(error);
     }
@@ -59,12 +69,13 @@ export default function GastosRecurrentesPage() {
 
   return (
     <div>
-      <h1 className={styles.title}>Gastos Recurrentes</h1>
+      <h1 className={styles.title}>{t('recurring.title')}</h1>
       <div className={styles.grid}>
         <div>
           <AddRecurringExpenseForm onAdd={handleAddRecurring} />
         </div>
         <div className={styles.expensesContainer}>
+          {loaded.recurringExpenses && recurringExpenses.length === 0 && <p className={styles.empty}>{t('recurring.empty')}</p>}
           {recurringExpenses.map(expense => (
             <RecurringExpenseCard
               key={expense.id}

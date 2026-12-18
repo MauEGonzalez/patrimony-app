@@ -1,90 +1,68 @@
 import React, { useState, useMemo } from 'react';
-import { useAuth } from '../../hooks/useAuth.js';
+import { useTranslation } from 'react-i18next';
 import { useFinanceData } from '../../hooks/useFinanceData.js';
-import { COLLECTIONS, addItem, deleteItem } from '../../services/firestoreService.js';
-import { formatCurrency, parseAmount, filterItems, sumAmounts } from '../../utils/helpers.js';
-import { showSuccessAlert, showErrorAlert, showConfirmDialog, showOperationError } from '../../utils/alerts.js';
+import { useProfile } from '../../hooks/useProfile.js';
+import { useTransactionForm } from '../../hooks/useTransactionForm.js';
+import { useCollectionActions } from '../../hooks/useCollectionActions.js';
+import { COLLECTIONS } from '../../services/firestoreService.js';
+import { filterItems, sumAmounts } from '../../utils/helpers.js';
 import AddTransactionForm from '../../components/addTransactionForm/AddTransactionForm.jsx';
 import ItemList from '../../components/itemList/ItemList.jsx';
 import EditModal from '../../components/editModal/EditModal.jsx';
 import FilterBar from '../../components/filterBar/FilterBar.jsx';
+import ExportMenu from '../../components/exportMenu/ExportMenu.jsx';
 import styles from './ActivosPage.module.css';
 
-export default function ActivosPage() {
-  const { currentUser } = useAuth();
-  const userId = currentUser?.uid;
-  const { assets } = useFinanceData();
+const EMPTY_FILTERS = { searchTerm: '', startDate: '', endDate: '' };
 
-  // Los activos no tienen fecha: solo se filtra por descripción
-  const [filters, setFilters] = useState({ searchTerm: '', startDate: '', endDate: '' });
-  const [description, setDescription] = useState('');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('Vehículo');
+export default function ActivosPage() {
+  const { t } = useTranslation();
+  const { assets, loaded } = useFinanceData();
+  const { currency, formatMoney } = useProfile();
+  const form = useTransactionForm('asset', currency);
+  const { submitForm, confirmDelete } = useCollectionActions(COLLECTIONS.assets);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [editingItem, setEditingItem] = useState(null);
 
+  // Los activos no tienen fecha: solo se filtra por descripción
   const filteredAssets = useMemo(() => filterItems(assets, filters, null), [assets, filters]);
   const totalAssets = useMemo(() => sumAmounts(assets), [assets]);
 
-  const handleFormSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!userId) { showErrorAlert('Error', 'Refresca la página.'); return; }
-    const parsedAmount = parseAmount(amount);
-    if (!description.trim() || !parsedAmount) { showErrorAlert('Faltan datos', 'Ingresá una descripción y un valor mayor a cero.'); return; }
-    try {
-      await addItem(userId, COLLECTIONS.assets, { description: description.trim(), amount: parsedAmount, category });
-      showSuccessAlert('¡Activo añadido!');
-      setDescription(''); setAmount(''); setCategory('Vehículo');
-    } catch (error) {
-      showOperationError(error);
-    }
-  };
-
-  const handleDelete = async (type, id) => {
-    if (!userId) return;
-    const result = await showConfirmDialog('¿Estás seguro?', 'Esta acción no se puede deshacer.');
-    if (!result.isConfirmed) return;
-    try {
-      await deleteItem(userId, COLLECTIONS.assets, id);
-      showSuccessAlert('¡Eliminado!');
-    } catch (error) {
-      showOperationError(error);
-    }
-  };
-
-  const formProps = {
-    formData: { formType: 'asset', description, amount, category },
-    handleFormChange: { setDescription, setAmount, setCategory },
-    handleFormSubmit
+    if (await submitForm(form, { successKey: 'assets.added' })) form.reset();
   };
 
   return (
     <>
-      <div>
-        <div className={styles.pageHeader}>
-          <h1 className={styles.title}>Gestión de Activos</h1>
-          <p>Añade los bienes de valor que posees para calcular tu patrimonio neto.</p>
+      <div className={styles.pageHeader}>
+        <h1 className={styles.title}>{t('assets.title')}</h1>
+        <p>{t('assets.subtitle')}</p>
+      </div>
+      <div className={styles.grid}>
+        <div className={styles.column}>
+          <AddTransactionForm form={form} onSubmit={handleSubmit} />
+          <div className={styles.card}>
+            <h2 className={styles.cardTitle}>{t('assets.total')}</h2>
+            <p className={styles.totalAmount}>{formatMoney(totalAssets)}</p>
+          </div>
         </div>
-        <div className={styles.grid}>
-          <div className={styles.column}>
-            <AddTransactionForm {...formProps} />
-            <div className={styles.card}>
-              <h2 className={styles.cardTitle}>Total de Activos</h2>
-              <p className={styles.totalAmount}>{formatCurrency(totalAssets)}</p>
-            </div>
-          </div>
-          <div className={styles.column}>
-            <FilterBar filters={filters} setFilters={setFilters} />
-            <ItemList title="Mis Activos" items={filteredAssets} type="assets" onDelete={handleDelete} onEdit={setEditingItem} color="blue" isAsset={true} />
-          </div>
+        <div className={styles.column}>
+          <FilterBar filters={filters} setFilters={setFilters} showDates={false} />
+          <ItemList
+            title={t('assets.mine')}
+            items={filteredAssets}
+            type="assets"
+            onDelete={(id) => confirmDelete(id)}
+            onEdit={setEditingItem}
+            loading={!loaded.assets}
+            color="blue"
+            isAsset
+            actions={<ExportMenu type="assets" items={filteredAssets} title={t('assets.mine')} />}
+          />
         </div>
       </div>
-      <EditModal
-          isOpen={!!editingItem}
-          onClose={() => setEditingItem(null)}
-          item={editingItem}
-          type="assets"
-          userId={userId}
-      />
+      <EditModal item={editingItem} type="assets" onClose={() => setEditingItem(null)} />
     </>
   );
 }

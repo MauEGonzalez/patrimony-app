@@ -1,0 +1,62 @@
+.wrapper {
+    position: relative;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: #374151;
+    color: #e5e7eb;
+    border: 1px solid #4b5563;
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+    background-color: #4b5563;
+}
+
+.button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.badge {
+    font-size: 0.6rem;
+    font-weight: bold;
+    color: #111827;
+    background-color: #facc15;
+    border-radius: 0.25rem;
+    padding: 0.05rem 0.3rem;
+}
+
+.menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.35rem);
+    background-color: #111827;
+    border: 1px solid #374151;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    z-index: 30;
+    min-width: 10rem;
+    box-shadow: 0 10px 20px rgb(0 0 0 / 0.4);
+}
+
+.item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    color: #e5e7eb;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+}
+
+.item:hover {
+    background-color: #1f2937;
+}

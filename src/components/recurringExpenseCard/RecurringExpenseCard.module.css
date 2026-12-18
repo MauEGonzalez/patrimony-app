@@ -70,3 +70,17 @@
     cursor: pointer;
 }
 .deleteButton:hover { color: #f87171; }
+.header {
+    gap: 1rem;
+}
+
+.description {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.autoBadge {
+    margin: 0.75rem 0 0;
+    font-size: 0.8rem;
+    color: #38bdf8;
+}

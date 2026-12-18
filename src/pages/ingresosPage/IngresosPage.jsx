@@ -1,80 +1,58 @@
 import React, { useState, useMemo } from 'react';
-import { useAuth } from '../../hooks/useAuth.js';
+import { useTranslation } from 'react-i18next';
 import { useFinanceData } from '../../hooks/useFinanceData.js';
-import { COLLECTIONS, addItem, deleteItem } from '../../services/firestoreService.js';
-import { showSuccessAlert, showErrorAlert, showConfirmDialog, showOperationError } from '../../utils/alerts.js';
-import { getTodayISO, parseAmount, filterItems } from '../../utils/helpers.js';
+import { useProfile } from '../../hooks/useProfile.js';
+import { useTransactionForm } from '../../hooks/useTransactionForm.js';
+import { useCollectionActions } from '../../hooks/useCollectionActions.js';
+import { COLLECTIONS } from '../../services/firestoreService.js';
+import { filterItems } from '../../utils/helpers.js';
 import AddTransactionForm from '../../components/addTransactionForm/AddTransactionForm.jsx';
 import ItemList from '../../components/itemList/ItemList.jsx';
 import EditModal from '../../components/editModal/EditModal.jsx';
 import FilterBar from '../../components/filterBar/FilterBar.jsx';
+import ExportMenu from '../../components/exportMenu/ExportMenu.jsx';
 import styles from './IngresosPage.module.css';
 
+const EMPTY_FILTERS = { searchTerm: '', startDate: '', endDate: '' };
+
 export default function IngresosPage() {
-  const { currentUser } = useAuth();
-  const userId = currentUser?.uid;
-  const { incomes } = useFinanceData();
-  const [filters, setFilters] = useState({ searchTerm: '', startDate: '', endDate: '' });
-  const [description, setDescription] = useState('');
-  const [amount, setAmount] = useState('');
-  const [date, setDate] = useState(getTodayISO);
+  const { t } = useTranslation();
+  const { incomes, loaded } = useFinanceData();
+  const { currency } = useProfile();
+  const form = useTransactionForm('income', currency);
+  const { submitForm, confirmDelete } = useCollectionActions(COLLECTIONS.incomes);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [editingItem, setEditingItem] = useState(null);
 
   const filteredIncomes = useMemo(() => filterItems(incomes, filters, 'date'), [incomes, filters]);
 
-  const handleFormSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!userId) { showErrorAlert('Error', 'Refresca la página.'); return; }
-    const parsedAmount = parseAmount(amount);
-    if (!description.trim() || !parsedAmount) { showErrorAlert('Faltan datos', 'Ingresá una descripción y un monto mayor a cero.'); return; }
-    try {
-      await addItem(userId, COLLECTIONS.incomes, { description: description.trim(), amount: parsedAmount, date });
-      showSuccessAlert('¡Ingreso añadido!');
-      setDescription(''); setAmount('');
-    } catch (error) {
-      showOperationError(error);
-    }
-  };
-
-  const handleDelete = async (type, id) => {
-    if (!userId) return;
-    const result = await showConfirmDialog('¿Estás seguro?', 'Esta acción no se puede deshacer.');
-    if (!result.isConfirmed) return;
-    try {
-      await deleteItem(userId, COLLECTIONS.incomes, id);
-      showSuccessAlert('¡Eliminado!');
-    } catch (error) {
-      showOperationError(error);
-    }
-  };
-
-  const formProps = {
-    formData: { formType: 'income', description, amount, date },
-    handleFormChange: { setDescription, setAmount, setDate },
-    handleFormSubmit
+    if (await submitForm(form, { successKey: 'incomes.added' })) form.reset();
   };
 
   return (
     <>
-      <div>
-        <h1 className={styles.title}>Gestión de Ingresos</h1>
-        <div className={styles.grid}>
-          <div>
-            <AddTransactionForm {...formProps} />
-          </div>
-          <div className={styles.column}>
-            <FilterBar filters={filters} setFilters={setFilters} />
-            <ItemList title="Historial de Ingresos" items={filteredIncomes} type="incomes" onDelete={handleDelete} onEdit={setEditingItem} color="green" />
-          </div>
+      <h1 className={styles.title}>{t('incomes.title')}</h1>
+      <div className={styles.grid}>
+        <div>
+          <AddTransactionForm form={form} onSubmit={handleSubmit} />
+        </div>
+        <div className={styles.column}>
+          <FilterBar filters={filters} setFilters={setFilters} />
+          <ItemList
+            title={t('incomes.history')}
+            items={filteredIncomes}
+            type="incomes"
+            onDelete={(id) => confirmDelete(id)}
+            onEdit={setEditingItem}
+            loading={!loaded.incomes}
+            color="green"
+            actions={<ExportMenu type="incomes" items={filteredIncomes} title={t('incomes.history')} />}
+          />
         </div>
       </div>
-      <EditModal
-          isOpen={!!editingItem}
-          onClose={() => setEditingItem(null)}
-          item={editingItem}
-          type="incomes"
-          userId={userId}
-      />
+      <EditModal item={editingItem} type="incomes" onClose={() => setEditingItem(null)} />
     </>
   );
 }

@@ -94,3 +94,17 @@
     color: #d1d5db;
     margin-bottom: 1.5rem;
 }
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.devToggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #facc15;
+    font-size: 0.9rem;
+    cursor: pointer;
+}

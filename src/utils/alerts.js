@@ -1,69 +1,53 @@
 import Swal from 'sweetalert2';
-import withReactContent from 'sweetalert2-react-content';
+import i18n from '../i18n/index.js';
 
-const MySwal = withReactContent(Swal);
-
-// Un tema oscuro base para todas nuestras alertas
+// Tema oscuro base para todas las alertas
 const swalTheme = {
-  background: '#1f2937', // bg-gray-800
-  color: '#d1d5db',     // text-gray-300
-  confirmButtonColor: '#0ea5e9', // text-sky-500
-  cancelButtonColor: '#ef4444',  // text-red-500
+  background: '#1f2937',
+  color: '#d1d5db',
+  confirmButtonColor: '#0ea5e9',
+  cancelButtonColor: '#ef4444',
 };
 
-/**
- * Muestra una alerta de éxito simple.
- * @param {string} title - El título de la alerta.
- */
-export const showSuccessAlert = (title) => {
-  MySwal.fire({
-    ...swalTheme,
-    title,
-    icon: 'success',
-    timer: 1500,
-    showConfirmButton: false,
-  });
+/** Alerta de éxito breve que se cierra sola. */
+export const showSuccessAlert = (title, text) => {
+  Swal.fire({ ...swalTheme, title, text, icon: 'success', timer: 1500, showConfirmButton: false });
 };
 
-/**
- * Muestra una alerta de error simple.
- * @param {string} title - El título del error.
- * @param {string} text - El texto descriptivo del error.
- */
+/** Alerta de error. */
 export const showErrorAlert = (title, text) => {
-  MySwal.fire({
-    ...swalTheme,
-    title,
-    text,
-    icon: 'error',
-  });
+  Swal.fire({ ...swalTheme, title, text, icon: 'error' });
+};
+
+/** Aviso informativo. */
+export const showInfoAlert = (title, text) => {
+  Swal.fire({ ...swalTheme, title, text, icon: 'info' });
 };
 
 /**
- * Muestra un diálogo de confirmación.
- * @param {string} title - El título de la pregunta de confirmación.
- * @param {string} text - El texto descriptivo.
- * @returns {Promise<import('sweetalert2').SweetAlertResult>} - El resultado de la interacción del usuario.
+ * Diálogo de confirmación. Por defecto pregunta antes de eliminar.
+ * @returns {Promise<import('sweetalert2').SweetAlertResult>}
  */
-export const showConfirmDialog = (title, text) => {
-  return MySwal.fire({
-    ...swalTheme,
-    title,
-    text,
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Sí, eliminar',
-    cancelButtonText: 'No, cancelar',
-    reverseButtons: true,
-  });
-};
+export const showConfirmDialog = (
+  title = i18n.t('alerts.confirmTitle'),
+  text = i18n.t('alerts.confirmText'),
+  confirmButtonText = i18n.t('alerts.confirmButton'),
+) => Swal.fire({
+  ...swalTheme,
+  title,
+  text,
+  icon: 'warning',
+  showCancelButton: true,
+  confirmButtonText,
+  cancelButtonText: i18n.t('alerts.cancelButton'),
+  reverseButtons: true,
+});
+
 /**
- * Muestra un error genérico cuando falla una operación con Firestore
- * (sin conexión, permisos, etc.) y lo deja registrado en la consola.
- * @param {unknown} error - El error capturado.
- * @param {string} [text] - Texto a mostrar al usuario.
+ * Error genérico cuando falla una operación con Firestore (sin conexión, permisos, etc.).
+ * Lo deja registrado en la consola.
  */
-export const showOperationError = (error, text = 'No se pudo completar la operación. Revisa tu conexión e inténtalo de nuevo.') => {
+export const showOperationError = (error, text = i18n.t('alerts.operationErrorText')) => {
   console.error(error);
-  showErrorAlert('Algo salió mal', text);
+  showErrorAlert(i18n.t('alerts.operationErrorTitle'), text);
 };

@@ -1,134 +1,166 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../hooks/useAuth.js';
+import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18next from '../../i18n/index.js';
 import { updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
 import { auth } from '../../firebaseConfig';
-import { showSuccessAlert, showErrorAlert } from '../../utils/alerts';
+import { useAuth } from '../../hooks/useAuth.js';
+import { useProfile } from '../../hooks/useProfile.js';
+import { usePremium } from '../../hooks/usePremium.js';
+import { showSuccessAlert, showErrorAlert, showOperationError } from '../../utils/alerts';
 import { UserCircleIcon } from '../../components/icons/Icons';
 import AvatarSelector from '../../components/avatarSelector/AvatarSelector';
+import PreferencesFields from '../../components/preferencesFields/PreferencesFields.jsx';
 import styles from './ProfilePage.module.css';
 
 export default function ProfilePage() {
-  const { currentUser, loading, refreshUser } = useAuth();
-  
-  const [displayName, setDisplayName] = useState('');
-  const [selectedAvatar, setSelectedAvatar] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const { t, i18n } = useTranslation();
+  const { currentUser, refreshUser } = useAuth();
+  const { country, currency, language, saveProfile } = useProfile();
+  const { canSimulate, devPremium, setDevPremium } = usePremium();
+
+  const [displayName, setDisplayName] = useState(currentUser?.displayName || '');
+  const [selectedAvatar, setSelectedAvatar] = useState(currentUser?.photoURL || '');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+
+  const [preferences, setPreferences] = useState({ country, currency, language });
+
+  // Si el usuario prueba otro idioma pero se va sin guardar, volvemos al idioma guardado.
+  const savedLanguage = useRef(language);
+  useEffect(() => { savedLanguage.current = language; }, [language]);
+  useEffect(() => () => {
+    if (i18next.resolvedLanguage !== savedLanguage.current) i18next.changeLanguage(savedLanguage.current);
+  }, []);
+  const [isSavingPreferences, setIsSavingPreferences] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [isChangingPassword, setIsChangingPassword] = useState(false);
 
-  // Efecto para rellenar los campos una vez que currentUser esté disponible
-  useEffect(() => {
-    if (currentUser) {
-      setDisplayName(currentUser.displayName || '');
-      setSelectedAvatar(currentUser.photoURL || '');
-    }
-  }, [currentUser]);
-  
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
-    if (displayName === currentUser?.displayName && selectedAvatar === currentUser?.photoURL) {
-      showErrorAlert('Sin cambios', 'No has modificado tu nombre o avatar.');
+    if (displayName === (currentUser?.displayName || '') && selectedAvatar === (currentUser?.photoURL || '')) {
+      showErrorAlert(t('profile.noChangesTitle'), t('profile.noChanges'));
       return;
     }
-    setIsLoading(true);
+    setIsSavingProfile(true);
     try {
-      await updateProfile(auth.currentUser, {
-        displayName: displayName,
-        photoURL: selectedAvatar,
-      });
+      await updateProfile(auth.currentUser, { displayName, photoURL: selectedAvatar });
       // Actualiza el contexto para que el Header muestre el nuevo avatar sin recargar
       await refreshUser();
-      showSuccessAlert('¡Perfil actualizado!', 'Los cambios se reflejarán en toda la app.');
+      showSuccessAlert(t('profile.updated'));
     } catch (error) {
-      console.error("Profile update error:", error);
-      showErrorAlert('Error', 'No se pudo actualizar el perfil.');
+      console.error('Profile update error:', error);
+      showErrorAlert(t('profile.errorTitle'), t('profile.updateError'));
     } finally {
-      setIsLoading(false);
+      setIsSavingProfile(false);
+    }
+  };
+
+  const handlePreferencesChange = (next) => {
+    // El idioma se ve al instante; se guarda con el botón.
+    if (next.language !== preferences.language) i18n.changeLanguage(next.language);
+    setPreferences(next);
+  };
+
+  const handlePreferencesSave = async (e) => {
+    e.preventDefault();
+    setIsSavingPreferences(true);
+    try {
+      await saveProfile(preferences);
+      showSuccessAlert(t('profile.preferencesSaved'));
+    } catch (error) {
+      showOperationError(error);
+    } finally {
+      setIsSavingPreferences(false);
     }
   };
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
     if (!currentPassword || !newPassword) {
-      showErrorAlert('Campos vacíos', 'Debes ingresar tu contraseña actual y la nueva.');
+      showErrorAlert(t('profile.passwordEmptyTitle'), t('profile.passwordEmpty'));
       return;
     }
     if (newPassword.length < 6) {
-      showErrorAlert('Contraseña débil', 'La nueva contraseña debe tener al menos 6 caracteres.');
+      showErrorAlert(t('profile.passwordWeakTitle'), t('profile.passwordWeak'));
       return;
     }
-    
     setIsChangingPassword(true);
     try {
       const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
       await reauthenticateWithCredential(currentUser, credential);
       await updatePassword(currentUser, newPassword);
-      showSuccessAlert('¡Contraseña cambiada!', 'La próxima vez que inicies sesión, usa tu nueva contraseña.');
+      showSuccessAlert(t('profile.passwordChanged'));
       setCurrentPassword('');
       setNewPassword('');
     } catch (error) {
-      console.error("Password change error:", error);
-      showErrorAlert('Error', 'La contraseña actual es incorrecta o ocurrió un error.');
+      console.error('Password change error:', error);
+      showErrorAlert(t('profile.errorTitle'), t('profile.passwordError'));
     } finally {
       setIsChangingPassword(false);
     }
   };
 
-  // Mientras carga la información del usuario, mostramos un mensaje
-  if (loading) {
-    return (
-      <div className={styles.page}>
-        <h1 className={styles.title}>Cargando Perfil...</h1>
-      </div>
-    );
-  }
-
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Mi Perfil</h1>
+      <h1 className={styles.title}>{t('profile.title')}</h1>
       <div className={styles.card}>
         <form onSubmit={handleProfileUpdate}>
           <div className={styles.profileHeader}>
-            {selectedAvatar ? (
-              <img src={selectedAvatar} alt="Avatar actual" className={styles.currentAvatar} />
-            ) : (
-              <UserCircleIcon />
-            )}
+            {selectedAvatar
+              ? <img src={selectedAvatar} alt={t('profile.currentAvatar')} className={styles.currentAvatar} />
+              : <UserCircleIcon />}
           </div>
-          <AvatarSelector 
-            selectedAvatar={selectedAvatar}
-            onSelectAvatar={setSelectedAvatar}
-          />
+          <AvatarSelector selectedAvatar={selectedAvatar} onSelectAvatar={setSelectedAvatar} />
           <div className={styles.field}>
-            <label>Nombre a mostrar</label>
-            <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Tu nombre o apodo" />
+            <label htmlFor="profile-name">{t('profile.displayName')}</label>
+            <input id="profile-name" type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder={t('profile.displayNamePlaceholder')} />
           </div>
           <div className={styles.field}>
-            <label>Correo Electrónico</label>
-            <input type="email" value={currentUser?.email || ''} disabled />
-            <p className={styles.emailHelpText}>El correo electrónico no se puede cambiar.</p>
+            <label htmlFor="profile-email">{t('profile.email')}</label>
+            <input id="profile-email" type="email" value={currentUser?.email || ''} disabled />
+            <p className={styles.emailHelpText}>{t('profile.emailHelp')}</p>
           </div>
-          <button type="submit" className={styles.button} disabled={isLoading}>
-            {isLoading ? 'Guardando...' : 'Guardar Cambios de Perfil'}
+          <button type="submit" className={styles.button} disabled={isSavingProfile}>
+            {isSavingProfile ? t('common.saving') : t('profile.saveProfile')}
           </button>
         </form>
 
         <hr className={styles.divider} />
 
+        <form onSubmit={handlePreferencesSave} className={styles.section}>
+          <h2 className={styles.passwordTitle}>{t('profile.preferencesTitle')}</h2>
+          <PreferencesFields values={preferences} onChange={handlePreferencesChange} />
+          {preferences.currency !== currency && <p className={styles.emailHelpText}>{t('profile.currencyChangeNote')}</p>}
+          <button type="submit" className={styles.button} disabled={isSavingPreferences}>
+            {isSavingPreferences ? t('common.saving') : t('profile.savePreferences')}
+          </button>
+        </form>
+
+        {canSimulate && (
+          <>
+            <hr className={styles.divider} />
+            <label className={styles.devToggle}>
+              <input type="checkbox" checked={devPremium} onChange={(e) => setDevPremium(e.target.checked)} />
+              {t('premium.devToggle')}
+            </label>
+          </>
+        )}
+
+        <hr className={styles.divider} />
+
         <form onSubmit={handleChangePassword}>
-          <h2 className={styles.passwordTitle}>Cambiar Contraseña</h2>
+          <h2 className={styles.passwordTitle}>{t('profile.passwordTitle')}</h2>
           <div className={styles.field}>
-            <label>Contraseña Actual</label>
-            <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+            <label htmlFor="profile-current-password">{t('profile.currentPassword')}</label>
+            <input id="profile-current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
           </div>
           <div className={styles.field}>
-            <label>Nueva Contraseña</label>
-            <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+            <label htmlFor="profile-new-password">{t('profile.newPassword')}</label>
+            <input id="profile-new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
           </div>
           <button type="submit" className={styles.button} disabled={isChangingPassword}>
-            {isChangingPassword ? 'Cambiando...' : 'Cambiar Contraseña'}
+            {isChangingPassword ? t('profile.changingPassword') : t('profile.changePassword')}
           </button>
         </form>
       </div>

@@ -49,3 +49,32 @@
 .button:hover {
     background-color: #38bdf8;
 }
+.autoBox {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px dashed #4b5563;
+    border-radius: 0.75rem;
+}
+
+.checkboxLabel {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #e5e7eb;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.checkboxLabel input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: #0ea5e9;
+}
+
+.hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #9ca3af;
+}
